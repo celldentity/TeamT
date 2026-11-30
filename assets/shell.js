@@ -411,14 +411,14 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshTabNew(); });
     setInterval(() => { if (!document.hidden) refreshTabNew(); }, 60000);
   });
-  // 발표 시작: 누르면 /present — 아무 키나 눌러 전체화면으로 시작한다.
+  // 발표 시작: 누르면 /ppt —아무 키나 눌러 전체화면으로 시작한다.
   // 마우스를 쓰는 PC 는 화면 크기 팝업(주소창 없는 창)으로, 터치 기기는 같은 탭에서 연다.
   TT.present = () => {
     TT.seen.deck();
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) { location.href = "/present"; return; }
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) { location.href = "/ppt"; return; }
     const w = screen.availWidth, h = screen.availHeight;
-    const win = window.open("/present", "tt-present", `popup=yes,left=${screen.availLeft || 0},top=${screen.availTop || 0},width=${w},height=${h}`);
-    if (win) win.focus(); else location.href = "/present";   // 팝업이 막혔으면 이 탭에서 연다
+    const win = window.open("/ppt","tt-present", `popup=yes,left=${screen.availLeft || 0},top=${screen.availTop || 0},width=${w},height=${h}`);
+    if (win) win.focus(); else location.href = "/ppt";   // 팝업이 막혔으면 이 탭에서 연다
   };
   if (!GATE) {   // 로그아웃: 마이페이지 카드를 누르면(TT.askLogout) 가운데 창에서 한 번 더 묻는다
     document.body.insertAdjacentHTML("beforeend", `<div class="dlg" id="logoutDlg" role="alertdialog" aria-modal="true" aria-labelledby="logoutT" hidden><div class="dlg__card">

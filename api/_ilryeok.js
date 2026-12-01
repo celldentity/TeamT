@@ -83,7 +83,7 @@ async function make(db, date) {
 
 // 그날 카드를 돌려준다(없으면 만든다). 동시에 두 번 불려도 한 장만 남는다.
 async function ensure(db, date = kstDate()) {
-  const get = async () => (await db.query("SELECT qdate, category, quote, note, question, source FROM daily_cards WHERE qdate = ?", [date]))[0][0];
+  const get = async () => (await db.query("SELECT qdate, category, quote, note, question, action, deadline, holiday, memo, source FROM daily_cards WHERE qdate = ?", [date]))[0][0];
   let row = await get(); if (row) return row;
   const c = await make(db, date);
   try { await db.query("INSERT INTO daily_cards (qdate, category, quote, note, question, source) VALUES (?, ?, ?, ?, ?, ?)", [date, c.category, c.quote, c.note, c.question, c.source]); }

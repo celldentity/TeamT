@@ -253,6 +253,11 @@ ALTER = [
     "ALTER TABLE post_media ADD KEY ix_media_comment (comment_id)",
     "ALTER TABLE users ADD COLUMN presenter TINYINT NOT NULL DEFAULT 0",   # 1 = 발표 버튼이 보이는 사람. 칸을 처음 만들 때 «그때 가입해 있던 사람 전원» 만 1 로 하고(아래), 이후 가입자는 0
     # 오늘의 질문·주간 토론: posts.kind = post(일반)|daily(오늘의 질문)|weekly(이번 주 토론)|digest(AI가 정리한 아티클)
+    # HR 일력 시트(예진님) 연동 — 오늘의 한 걸음·법정 마감·공휴일·확인 필요 메모. category 칸은 시트의 «분야»(최대 8자)를 담는다. source 'sheet' = 시트에서 온 카드
+    "ALTER TABLE daily_cards ADD COLUMN action VARCHAR(160) NOT NULL DEFAULT ''",
+    "ALTER TABLE daily_cards ADD COLUMN deadline VARCHAR(400) NOT NULL DEFAULT ''",
+    "ALTER TABLE daily_cards ADD COLUMN holiday VARCHAR(20) NOT NULL DEFAULT ''",
+    "ALTER TABLE daily_cards ADD COLUMN memo VARCHAR(200) NOT NULL DEFAULT ''",
     "ALTER TABLE posts ADD COLUMN kind VARCHAR(10) NOT NULL DEFAULT 'post'",
     "ALTER TABLE posts ADD COLUMN target_id BIGINT NULL",              # daily: 오늘 지목된 사람
     "ALTER TABLE posts ADD COLUMN qdate DATE NULL",                    # daily: 그날 / weekly: 그 주 월요일 (같은 날 두 번 만들지 않게 아래 유니크 키)

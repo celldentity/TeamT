@@ -1,6 +1,7 @@
 // 크론 문 — Vercel 크론이 부른다(vercel.json 의 crons). 사람이 직접 부르는 주소가 아니다.
 //   GET /api/cron?job=daily  → 평일 09:30(KST): 이번 주 토론(그 주의 첫 영업일) + 오늘의 질문(지목) 만들기. 주말·공휴일은 건너뜀(api/_holidays.js)
 //   GET /api/cron?job=domain → 매일 09:00(KST): 도메인 만료 30일 전부터 운영자 한 사람에게 하루 한 번 알림(api/_notice.js)
+//   GET /api/cron?job=ilryeok → 매시: HR 일력 구글 시트에서 «확정» 된 카드를 읽어 날짜별로 TiDB 에 반영(api/_ilrsheet.js)
 //   GET /api/cron?job=wrap   → 주간 토론이 100% 면 Claude 가 요약·반문·아티클 정리 (+ 9시 30분 이후 오늘 질문이 없으면 만들기)
 // 인증: CRON_SECRET 환경변수와 Vercel 이 자동으로 보내는 Authorization: Bearer 가 맞아야 한다. Vercel 위에서 CRON_SECRET 이 없으면 아무도 못 부른다
 // (사용자 에이전트 문자열은 누구나 위조할 수 있어 믿지 않는다 — 코드가 공개돼도 안전하도록). 로컬(VERCEL 없음)에서만 인증 없이 부를 수 있다.
@@ -41,7 +42,14 @@ module.exports = async (req, res) => {
       if (!out.skip) await log(out);
       return L.json(res, 200, out);
     }
-    return L.json(res, 400, { error: "job 은 daily, wrap, domain 중 하나예요." });
+    if (job === "ilryeok") {   // 매시: HR 일력 시트(예진님)에서 «확정» 된 글을 읽어 날짜별로 daily_cards 에 반영(api/_ilrsheet.js). 바뀐 게 없으면 기록을 남기지 않는다.
+      let out;
+      try { out = await require("./_ilrsheet").sync(db, { apply: true }); } catch (e) { out = { error: String(e.message).slice(0, 200) }; console.error("ilryeok sync", e.message); }
+      if (out.skip) return L.json(res, 200, out);
+      if (out.error || out.added || out.updated || (out.errors && out.errors.length)) await log(out);
+      return L.json(res, 200, out);
+    }
+    return L.json(res, 400, { error: "job 은 daily, wrap, domain, ilryeok 중 하나예요." });
   } catch (e) {
     console.error("cron", e);
     return L.json(res, 500, { error: "서버에 문제가 생겼습니다." });

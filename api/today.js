@@ -2,7 +2,7 @@
 const L = require("./_lib");
 const I = require("./_ilryeok");
 
-const shape = (r) => ({ date: new Date(r.qdate).toISOString().slice(0, 10), category: r.category, quote: r.quote, note: r.note, question: r.question });
+const shape = (r) => ({ date: new Date(r.qdate).toISOString().slice(0, 10), category: r.category, quote: r.quote, note: r.note, question: r.question || "", action: r.action || "", deadline: r.deadline || "", holiday: r.holiday || "", memo: r.memo || "" });
 
 module.exports = async (req, res) => {
   try {
@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
     if (req.method !== "GET") return L.json(res, 405, { error: "허용되지 않는 요청입니다." });
     const db = L.db(), days = Math.min(400, Math.max(1, Number(req.query.days) || 7)), today = I.kstDate();
     const t = await I.ensure(db, today);
-    const [rows] = await db.query("SELECT qdate, category, quote, note, question FROM daily_cards WHERE qdate < ? ORDER BY qdate DESC LIMIT ?", [today, days - 1]);
+    const [rows] = await db.query("SELECT qdate, category, quote, note, question, action, deadline, holiday, memo FROM daily_cards WHERE qdate < ? ORDER BY qdate DESC LIMIT ?", [today, days - 1]);
     return L.json(res, 200, { today: shape(t), past: rows.map(shape) });
   } catch (e) {
     console.error("today", e);

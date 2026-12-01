@@ -72,6 +72,10 @@
     {
       "path": "/api/cron?job=wrap",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron?job=ilryeok",
+      "schedule": "7 * * * *"
     }
   ],
   "functions": {

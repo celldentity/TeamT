@@ -931,8 +931,8 @@ button.gal__it--v { cursor: zoom-in; }
 .cal__stack { flex: 1; display: flex; flex-direction: column; }
 .cal__sheet { flex: 1; display: flex; flex-direction: column; }
 .cal__sheet.is-tear { inset: 0; }
-.cal__day { margin-block: auto 16px; font-size: clamp(8.5rem, min(42vw, 26dvh), 12.5rem); }
-.cal__q { flex: 1 1 auto; }
+.cal__day { font-size: clamp(8.5rem, min(42vw, 26dvh), 12.5rem); }
+.cal__q { flex: none; min-height: 0; }   /* 줄은 그날 글이 차지하는 줄 수만큼만 긋고, 그 아래는 여백으로 둔다(2026-12-01 요청) */
 .cal__hol { margin: 0 0 8px; text-align: center; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: var(--pink-ink); }
 .cal__dl { align-self: center; margin-top: 14px; padding: 7px 14px; font: inherit; font-size: .8125rem; font-weight: 800; color: #fff; background: var(--pink-ink); border: 0; border-radius: 99px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cal__dl:active { transform: scale(.96); }
@@ -944,7 +944,6 @@ button.gal__it--v { cursor: zoom-in; }
 @media (max-height: 740px) {
   .cal__top { min-height: 70px; }
   .cal__day { margin-bottom: 10px; font-size: clamp(6.5rem, min(36vw, 22dvh), 10rem); }
-  .cal__q { min-height: calc(2.2em * 3); }
   .cal__dl { margin-top: 8px; }
   .cal__bar { margin-top: 10px; }
 }

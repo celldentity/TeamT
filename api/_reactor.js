@@ -11,7 +11,9 @@ const AI = require("./_ai");
 const Push = require("./_push");
 
 const num = (v, d) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
-const cfg = () => ({ pct: num(process.env.REACT_PCT, 30), cap: num(process.env.REACT_DAILY_CAP, 3) });
+const cfg = () => ({ pct: num(process.env.REACT_PCT, 30), cap: num(process.env.REACT_DAILY_CAP, 6) });
+// 댓글이 아직 하나도 없는 글은 «사람들이 먼저 달 시간»(QUIET_MIN 분)을 준 뒤 항상 반응한다(최대 QUIET_MAX_D 일 전 글까지 — 못 단 글을 뒤늦게라도). 댓글이 이미 달린 글은 예전처럼 고정 비율(pct)로만, 올라온 지 MAX_AGE_H 시간 안에서.
+const QUIET_MIN = 30, QUIET_MAX_D = 7;
 const MIN_AGE_MIN = 4, MAX_AGE_H = 6, RETRY_MIN = 10, MAX_TRIES = 3, DONE = 9, MIN_LEN = 15, MAX_SOURCES = 2;
 const picked = (id, pct) => parseInt(crypto.createHash("sha256").update("react:" + id).digest("hex").slice(0, 8), 16) % 100 < pct;
 const plain = (s) => String(s || "").replace(/\s+/g, "");
@@ -78,15 +80,17 @@ async function reactOne(db, post) {
 async function tick(db) {
   if (!AI.enabled()) return { skipped: "ANTHROPIC_API_KEY 없음" };
   const { pct, cap } = cfg();
-  if (pct <= 0 || cap <= 0) return { skipped: "꺼져 있어요" };
+  if (cap <= 0) return { skipped: "꺼져 있어요" };   // 끄는 스위치 = REACT_DAILY_CAP=0 (REACT_PCT=0 은 «댓글 달린 글엔 반응 안 함, 댓글 없는 글엔 항상»)
   const k = new Date(Date.now() + 9 * 36e5), dayStart = new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - 9 * 36e5);
   const [[{ n }]] = await db.query("SELECT COUNT(*) AS n FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.author_id IS NULL AND p.kind IN ('post', 'feed') AND c.created_at >= ?", [dayStart]);
   if (Number(n) >= cap) return { skipped: `오늘 한도(${cap}번)를 다 썼어요` };
-  const [rows] = await db.query(`SELECT p.id, p.kind, p.author_id, p.title, p.body, u.nickname FROM posts p JOIN users u ON u.id = p.author_id
-    WHERE p.kind IN ('post', 'feed') AND p.ai_round < ? AND p.created_at < DATE_SUB(NOW(), INTERVAL ? MINUTE) AND p.created_at > DATE_SUB(NOW(), INTERVAL ? HOUR)
-      AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.post_id = p.id AND c.author_id IS NULL) ORDER BY p.id LIMIT 30`, [MAX_TRIES, MIN_AGE_MIN, MAX_AGE_H]);
+  const [rows] = await db.query(`SELECT p.id, p.kind, p.author_id, p.title, p.body, u.nickname, TIMESTAMPDIFF(MINUTE, p.created_at, NOW()) AS age_min,
+      (SELECT COUNT(*) FROM comments c2 WHERE c2.post_id = p.id AND c2.deleted = 0) AS cm FROM posts p JOIN users u ON u.id = p.author_id
+    WHERE p.kind IN ('post', 'feed') AND p.ai_round < ? AND p.created_at < DATE_SUB(NOW(), INTERVAL ? MINUTE) AND p.created_at > DATE_SUB(NOW(), INTERVAL ? DAY)
+      AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.post_id = p.id AND c.author_id IS NULL) ORDER BY (SELECT COUNT(*) FROM comments c3 WHERE c3.post_id = p.id AND c3.deleted = 0) = 0 DESC, p.id LIMIT 40`, [MAX_TRIES, MIN_AGE_MIN, QUIET_MAX_D]);
   for (const p of rows) {
-    if (!picked(p.id, pct)) continue;
+    const quiet = Number(p.cm) === 0;
+    if (quiet ? Number(p.age_min) < QUIET_MIN : !(Number(p.age_min) <= MAX_AGE_H * 60 && picked(p.id, pct))) continue;   // 댓글 없는 글은 30분 뒤부터 항상, 댓글 있는 글은 6시간 안에서 고정 비율로
     if (plain(p.body).length < MIN_LEN) { await db.query("UPDATE posts SET ai_round = ? WHERE id = ?", [DONE, p.id]); continue; }   // 사진만 있는 글 등은 반응할 거리가 없다
     const [c] = await db.query("UPDATE posts SET ai_try_at = NOW(), ai_round = ai_round + 1 WHERE id = ? AND ai_round < ? AND (ai_try_at IS NULL OR ai_try_at < DATE_SUB(NOW(), INTERVAL ? MINUTE))", [p.id, MAX_TRIES, RETRY_MIN]);
     if (c.affectedRows !== 1) continue;   // 다른 곳에서 처리 중이거나 방금 실패해서 쉬는 중

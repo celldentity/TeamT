@@ -271,6 +271,8 @@ ALTER = [
     "ALTER TABLE comments MODIFY author_id BIGINT NULL",
     # 저장 요청 중복 방지(2026-11-19): 브라우저가 «먼저 보여 주고 뒤에서 저장»(assets/outbox.js)하다가 같은 요청을 다시 보내도 글·댓글이 하나만 생기게 하는 클라이언트 키
     "ALTER TABLE posts ADD COLUMN client_id VARCHAR(24) NULL",
+    "ALTER TABLE posts ADD COLUMN remind_n TINYINT NOT NULL DEFAULT 0",   # daily: 지목된 사람에게 «아직 답이 없어요» 알림을 보낸 횟수(일곱 번까지, api/_remind.js)
+    "ALTER TABLE posts ADD COLUMN remind_at TIMESTAMP NULL",              # daily: 마지막으로 알린 시각
     "ALTER TABLE posts ADD UNIQUE KEY uq_posts_client (author_id, client_id)",
     "ALTER TABLE comments ADD COLUMN client_id VARCHAR(24) NULL",
     "ALTER TABLE comments ADD UNIQUE KEY uq_comments_client (author_id, client_id)",               # NULL = T조 AI 가 단 댓글

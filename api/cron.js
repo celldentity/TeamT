@@ -33,6 +33,8 @@ module.exports = async (req, res) => {
       try { const I = require("./_ilryeok"); out.card = { today: (await I.ensure(db, I.kstDate())).source, tomorrow: (await I.ensure(db, I.kstDate(new Date(Date.now() + 864e5)))).source }; } catch (e) { out.card = "실패"; console.error("cron card", e.message); }
       out.wrap = await R.wrap(db);
       // 미드핑의 «반응·후기 탐색»(사람이 올린 글에 가끔 댓글): 정리에 시간을 많이 썼으면(50초 넘게) 이번 차례는 건너뛴다
+      // 오늘의 질문에 지목됐는데 하루가 지나도 답하지 않은 사람(알림을 켠 사람)에게 하루 한 번·일주일 알림, 다 끝나도 안 답하면 그 글 삭제(api/_remind.js)
+      try { out.remind = await require("./_remind").tick(db); } catch (e) { out.remind = { error: e.message }; console.error("remind", e); }
       if (Date.now() - t0 < 50000) { try { out.react = await require("./_reactor").tick(db); } catch (e) { out.react = { error: e.message }; console.error("react", e); } }
       await log(out);
       return L.json(res, 200, out);

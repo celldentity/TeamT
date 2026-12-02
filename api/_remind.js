@@ -3,14 +3,13 @@
 //    하루에 한 번씩 일주일(REMIND_DAYS 번) «아직 답이 없어요» 알림을 보낸다. 중간에 답하면 그 즉시 멈춘다(답 = 그 글에 지목된 사람의 댓글이 하나라도 있음).
 //  · 일곱 번을 다 보낸 뒤 하루가 더 지나도 답이 없으면 그 글을 지운다(댓글·좋아요·사진·동영상 포함, 되돌릴 수 없음).
 //  · 알림을 안 켠 사람은 알림도 삭제도 없다 — 경고를 한 번도 못 받은 사람의 글을 지우지 않는다. 알림이 하루 빠져도(꺼 둠·전달 실패) 그 횟수는 세지 않고 다음 날 이어 보낸다.
-//  · 이 기능이 시작된 날(REMIND_FROM) 이후에 올라온 글에만 적용한다 — 그 전의 옛 글은 건드리지 않는다.
+//  · 옛 글에도 똑같이 적용한다(2026-12-02 사용자 지시) — 기능을 켠 시점부터 «아직 안 답한 글» 은 올라온 날과 상관없이 7번 알림 → 삭제 순서를 처음부터 밟는다(옛 글이 알림 없이 곧바로 지워지지는 않는다).
 // 5분마다 도는 크론(job=wrap)이 tick() 을 부른다. 같은 글에 두 번 보내지 않도록 remind_n 을 먼저 «선점»(UPDATE … WHERE remind_n = 기존값)한 뒤 보낸다.
 const L = require("./_lib");
 const Push = require("./_push");
 const M = require("./_media");
 
 const REMIND_DAYS = 7;
-const REMIND_FROM = "2026-12-02";
 const MIN_GAP_H = 20;     // 같은 글에 알림 사이 최소 간격(시간) — 5분 크론이 겹쳐 돌아도 하루 한 번
 const DEL_AFTER_H = 24;   // 일곱 번째 알림 뒤 이만큼 더 기다렸다가 지운다
 const DEL_ALSO_OTHERS = true;   // 지목된 사람이 안 답한 글은 다른 사람이 단 댓글까지 함께 지운다. false 면 다른 사람 댓글이 하나라도 있는 글은 지우지 않고 알림만 끝낸다.
@@ -45,11 +44,11 @@ async function tick(db) {
   const out = { reminded: 0, deleted: 0, skipped: 0 };
   const [rows] = await db.query(
     `SELECT p.id, p.title, p.target_id, p.remind_n FROM posts p
-      WHERE p.kind = 'daily' AND p.target_id IS NOT NULL AND p.qdate >= ?
+      WHERE p.kind = 'daily' AND p.target_id IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.post_id = p.id AND c.deleted = 0 AND c.author_id = p.target_id)
         AND ((p.remind_n < ? AND p.created_at <= DATE_SUB(NOW(), INTERVAL (p.remind_n + 1) DAY) AND (p.remind_at IS NULL OR p.remind_at <= DATE_SUB(NOW(), INTERVAL ? HOUR)))
           OR (p.remind_n >= ? AND p.remind_at <= DATE_SUB(NOW(), INTERVAL ? HOUR)))
-      ORDER BY p.id LIMIT 20`, [REMIND_FROM, REMIND_DAYS, MIN_GAP_H, REMIND_DAYS, DEL_AFTER_H]);
+      ORDER BY p.id LIMIT 20`, [REMIND_DAYS, MIN_GAP_H, REMIND_DAYS, DEL_AFTER_H]);
   for (const p of rows) {
     const [[s]] = await db.query("SELECT COUNT(*) AS n FROM push_subs WHERE user_id = ?", [p.target_id]);
     if (!Number(s.n)) { out.skipped++; continue; }   // 알림을 안 켠 사람: 알림도 삭제도 없다
@@ -68,4 +67,4 @@ async function tick(db) {
   return out;
 }
 
-module.exports = { tick, removePost, REMIND_DAYS, REMIND_FROM };
+module.exports = { tick, removePost, REMIND_DAYS };

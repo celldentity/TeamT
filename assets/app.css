@@ -947,3 +947,11 @@ button.gal__it--v { cursor: zoom-in; }
   .cal__dl { margin-top: 8px; }
   .cal__bar { margin-top: 10px; }
 }
+
+/* HR 일력 — 줄 친 글 오른쪽 아래 «탭해서 해설 보기»(왼쪽엔 사이트 주소). 예전 «?» 버튼을 대신한다(2026-12-08 요청) */
+.cal__q[data-help] { cursor: pointer; }
+.cal__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 0 4px; }
+.cal__brand { font-size: .75rem; letter-spacing: .02em; color: var(--ph); }
+.cal__tap { margin: 0 -4px 0 0; padding: 10px 4px 10px 12px; font: inherit; font-size: .8125rem; font-weight: 500; color: var(--ink); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal__tap:active { opacity: .55; }
+.cal__tap:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }

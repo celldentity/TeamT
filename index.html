@@ -44,7 +44,6 @@
         <button class="cal__ic" type="button" id="calNext" aria-label="다음 장" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
         <label class="cal__jump" title="날짜를 골라 그 장으로 이동"><span id="calPos"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9h15M7 3.5v3M17 3.5v3M5.5 5.5h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/></svg><input type="date" id="calDate" aria-label="날짜로 이동"></label>
         <button class="cal__ic" type="button" id="calShare" aria-label="이 장 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg></button>
-        <button class="cal__ic" type="button" id="calHelp" aria-label="해설 보기" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1M12 17.6v.1"/></svg></button>
       </div>
     </div>
   </section>
@@ -85,7 +84,8 @@
         <span class="cal__side cal__side--r" aria-hidden="true">${DOW[p.w]}</span></div>
         <div class="cal__day" aria-label="${p.y}년 ${p.m}월 ${p.d}일">${p.d}</div>
         ${c.holiday ? `<p class="cal__hol">${TT.esc(c.holiday)}${c.category === "공휴일" ? " · 쉬어가는 날" : ""}</p>` : ""}
-        ${c.quote ? `<blockquote class="cal__q"><p>${TT.esc(c.quote)}</p></blockquote>`
+        ${c.quote ? `<blockquote class="cal__q" data-help><p>${TT.esc(c.quote)}</p></blockquote>
+        <div class="cal__foot"><span class="cal__brand" aria-hidden="true">tnieping.com</span><button class="cal__tap" type="button" data-help aria-haspopup="dialog">탭해서 해설 보기</button></div>`
         : `<div class="cal__wait" aria-hidden="true"><i></i><i></i><i></i></div>`}
         ${c.deadline ? `<button class="cal__dl" type="button" data-help aria-label="오늘 법정 마감 보기">오늘 법정 마감 <span aria-hidden="true">›</span></button>` : ""}`;
     };
@@ -98,13 +98,13 @@
     function paint() {
       sheet.innerHTML = sheetHtml(cards[at]);
       const p = dparts(cards[at].date); $("#calPos").textContent = at === 0 ? "오늘" : `${p.m}월 ${p.d}일`;   // 날짜는 위에 크게 있으니 오늘은 «오늘»만
-      $("#calHelp").disabled = !cards[at].quote;
       nav();
     }
-    // «?» — 버튼 자리에서 쪼잉 하고 커지는 창. 닫을 때는 다시 쪼그라든다.
-    const modal = $("#calM"), box = modal.querySelector(".calm__box"), helpBtn = $("#calHelp");
-    let closing = 0;
-    function openHelp() {
+    // «탭해서 해설 보기» — 누른 자리에서 쪼잉 하고 커지는 창. 닫을 때는 다시 쪼그라든다.
+    const modal = $("#calM"), box = modal.querySelector(".calm__box");
+    let closing = 0, opener = null;
+    function openHelp(from) {
+      opener = from || null;
       const c = cards[at]; if (!c || !c.quote) return;
       const tag = $("#calMt"); tag.textContent = c.category || ""; tag.hidden = !c.category;
       $("#calMn").textContent = c.note;
@@ -113,18 +113,17 @@
       $("#calMd").hidden = !c.deadline; $("#calMdl").innerHTML = TT.esc(c.deadline).replace(/ \/ /g, "<br>");
       $("#calMm").hidden = !c.memo; $("#calMm").textContent = c.memo ? "확인 필요: " + c.memo : "";
       clearTimeout(closing); modal.classList.remove("is-out"); modal.hidden = false;
-      const b = helpBtn.getBoundingClientRect();   // 창이 버튼에서 튀어나오도록 기준점을 버튼 중심으로(offset* 은 애니메이션 배율의 영향을 안 받는다)
+      const b = (opener && opener.isConnected ? opener : $("#calSheet")).getBoundingClientRect();   // 창이 누른 자리에서 튀어나오도록 기준점을 버튼 중심으로(offset* 은 애니메이션 배율의 영향을 안 받는다)
       box.style.transformOrigin = `${b.left + b.width / 2 - box.offsetLeft}px ${b.top + b.height / 2 - box.offsetTop}px`;
       box.querySelector(".calm__x").focus({ preventScroll: true });
     }
     function closeHelp() {
       if (modal.hidden || modal.classList.contains("is-out")) return;
-      const done = () => { modal.hidden = true; modal.classList.remove("is-out"); helpBtn.focus({ preventScroll: true }); };
+      const done = () => { modal.hidden = true; modal.classList.remove("is-out"); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); };
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
       modal.classList.add("is-out"); closing = setTimeout(done, 320);
     }
-    helpBtn.addEventListener("click", openHelp);
-    sheet.addEventListener("click", (e) => { if (e.target.closest("[data-help]")) openHelp(); });   // 카드의 «오늘 법정 마감» 도 같은 창을 연다
+    sheet.addEventListener("click", (e) => { const h = e.target.closest("[data-help]"); if (h) openHelp(h); });   // «탭해서 해설 보기»·글(줄 친 칸)·«오늘 법정 마감» 어디를 눌러도 같은 창이 열린다
     modal.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) closeHelp(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape") closeHelp(); });
     function turn(dir) {   // dir +1 = 지난 장으로, -1 = 다음 장으로

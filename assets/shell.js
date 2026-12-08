@@ -3,6 +3,7 @@
 (() => {
   const path = (location.pathname.replace(/\/+$/, "") || "/").replace(/\.html$/, "");
   const GATE = path === "/join";
+  const HOME = path === "/";   // 홈(일력)은 로그인 없이도 열린다 — 나머지 메뉴는 로그인·초대장이 있어야 한다(아래 guestMode)
   const html = document.documentElement;
   html.classList.add("pending");
 
@@ -77,8 +78,10 @@
   const NEWK = { "/articles": "a", "/library": "l" }, NEWL = { a: "아티클", l: "자료실" };
   let tnv = {}; try { if (localStorage.getItem("tt_in") === "1") tnv = JSON.parse(localStorage.getItem("tt_tn") || "{}") || {}; } catch {}
   const tabHtml = ([p, l, ic]) => `<a class="tab" href="${p}"${p === tabPath ? ' aria-current="page"' : ""}${p === "/me" && al ? ` aria-label="${l}, 새 소식 ${al}개"` : ""}><span class="tab__ic"${p === "/me" && av ? ` data-sig="${avSig(av).replace(/"/g, "")}"` : ""}>${p === "/me" && av ? avHtml(av) : ic}</span>${l}${p === "/me" ? `<b class="tab__n" id="meN"${al ? "" : " hidden"}>${al > 99 ? "99+" : al || ""}</b>` : ""}${NEWK[p] ? `<b class="tab__n" id="tn_${NEWK[p]}"${tnv[NEWK[p]] ? "" : " hidden"}>${tnv[NEWK[p]] > 99 ? "99+" : tnv[NEWK[p]] || ""}</b>` : ""}</a>`;
+  // 로그인 안 한 사람의 하단바: «일력» 과 «로그인» 두 칸(2026-12-08). 가입·로그인 화면(/join)과 홈(비로그인)에서 쓴다.
+  const guestNav = (onJoin) => `<nav class="tabbar tabbar--gate tabbar--guest" aria-label="하단 메뉴"><a class="tab" href="/"${onJoin ? "" : ' aria-current="page"'}><span class="tab__ic">${IC.home}</span>일력</a><a class="tab" href="/join"${onJoin ? ' aria-current="page"' : ""}><span class="tab__ic">${IC.me}</span>로그인</a></nav>`;
   s.insertAdjacentHTML("afterend", GATE
-    ? `<nav class="tabbar tabbar--gate" aria-label="하단 메뉴"><a class="tab" href="/join" aria-current="page"><span class="tab__ic">${IC.me}</span>로그인</a></nav>`
+    ? guestNav(true)
     : `<nav class="tabbar tabbar--app" aria-label="하단 메뉴">${TABS.map(tabHtml).join("")}</nav>`);
   try { if (localStorage.getItem("tt_in") === "1") html.classList.add("known"); } catch {}
   // 아티클 목록·글 보기에서는 하단바 바로 위 오른쪽에 둥근 분홍 «글쓰기» 버튼을 띄운다
@@ -265,12 +268,18 @@
   // 서비스워커 등록(폰 알림·홈 화면 앱에 필요)
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   const never = new Promise(() => {}); // 페이지를 떠나는 중이라면 뒤 코드를 실행하지 않는다
+  // 로그인 안 한 사람이 홈(일력)에 왔을 때: 상단 AI·알림을 빼고 하단바를 «일력 · 로그인» 두 칸으로 바꾼다. 홈 페이지는 html.guest 로 «초대장 안내» 를 보여 준다.
+  function guestMode() {
+    html.classList.add("guest"); s.parentElement.classList.add("app--guest");
+    document.querySelector("#top .top__r")?.remove();
+    document.querySelector(".tabbar--app")?.replaceWith(Object.assign(document.createElement("div"), { innerHTML: guestNav(false) }).firstElementChild);
+  }
   TT.ready = call("/api/me").then(({ user }) => {
     TT.user = user;
     try { user ? localStorage.setItem("tt_in", "1") : (localStorage.removeItem("tt_in"), localStorage.removeItem("tt_pr"), localStorage.removeItem("tt_al"), localStorage.removeItem("tt_tn"), localStorage.removeItem("tt_av")); } catch {}
-    if (!user && !GATE) { location.replace("/join"); return never; }
+    if (!user && !GATE && !HOME) { location.replace("/join"); return never; }
     if (user && GATE) { location.replace("/"); return never; }
-    TT.setTabUser(user);
+    if (!user && HOME) guestMode(); else TT.setTabUser(user);
     html.classList.remove("pending");
     if (user && !GATE) call("/api/notifications?count=1").then((r) => TT.setBell(r.unread)).catch(() => {});
     return user;

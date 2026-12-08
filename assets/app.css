@@ -951,7 +951,14 @@ button.gal__it--v { cursor: zoom-in; }
 /* HR 일력 — 줄 친 글 오른쪽 아래 «탭해서 해설 보기»(왼쪽엔 사이트 주소). 예전 «?» 버튼을 대신한다(2026-12-08 요청) */
 .cal__q[data-help] { cursor: pointer; }
 .cal__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 0 4px; }
-.cal__brand { font-size: .75rem; letter-spacing: .02em; color: var(--ph); }
+.cal__brand { font-size: .8125rem; font-weight: 700; letter-spacing: .01em; color: var(--ink-soft); }   /* 스크린샷에 같이 찍히는 사이트 주소 */
 .cal__tap { margin: 0 -4px 0 0; padding: 10px 4px 10px 12px; font: inherit; font-size: .8125rem; font-weight: 500; color: var(--ink); background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cal__tap:active { opacity: .55; }
 .cal__tap:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
+
+/* 로그인 안 한 사람(2026-12-08): 홈엔 일력만, 하단바는 «일력 · 로그인» 두 칸. 아래엔 로그인·초대장 안내 */
+.tabbar--guest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guest .home__new { display: none; }
+.home__guest .home__gtxt { margin: 8px 0 14px; font-size: .9375rem; line-height: 1.7; color: var(--ink-soft); word-break: keep-all; }
+.home__guest .home__gbtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.pending:not(.known) .top__r, .pending:not(.known) .tabbar--app { visibility: hidden; }   /* 로그인 여부를 아직 모르는 첫 순간엔 로그인 전용 메뉴를 가려, 비로그인 방문자에게 5칸 하단바가 잠깐 비치지 않게 한다 */

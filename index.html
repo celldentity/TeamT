@@ -60,6 +60,15 @@
     </div>
   </div>
 
+  <section class="sec home__guest" id="guestCta" aria-labelledby="guest-title" hidden>
+    <div class="wrap">
+      <h2 class="home__h" id="guest-title">일력 말고 더 보고 싶다면</h2>
+      <p class="home__gtxt">아티클·자료실·HR 사전은 팀원과 초대받은 분만 볼 수 있어요. 로그인하거나, 초대장이 있다면 코드로 들어와 주세요.</p>
+      <a class="btn home__gbtn" href="/join">로그인 · 초대장으로 들어가기</a>
+      <p class="note home__foot">HR T | 니핑 프로젝트는 가칭이며 이름이 바뀔 수 있습니다.<br>© 2026 Midfielder 8th · Team T</p>
+    </div>
+  </section>
+
   <section class="sec home__new" aria-labelledby="new-title">
     <div class="wrap">
       <div class="sec__head home__head"><h2 class="home__h" id="new-title">새로 올라온 글</h2><a class="home__more" href="/articles">전체 보기</a></div>
@@ -71,7 +80,7 @@
 </div>
 <script>
   TT.ready.then(async (user) => {
-    if (!user) return;
+    document.getElementById("guestCta").hidden = !!user;   // 로그인 안 한 사람: 일력만 보이고 아래엔 «로그인·초대장» 안내(2026-12-08)
     // ── HR 일력: 오늘 카드와 지난 카드. 날짜는 바로 보이고(서버 응답 전에도), 내용은 받아 오는 대로 채운다. «지난 장»을 누르면 지금 장이 종이처럼 떨어져 나가며 앞 장이 보인다.
     const MON = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"], DOW = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
     const $ = (s) => document.querySelector(s), sheet = $("#calSheet");
@@ -155,7 +164,7 @@
         cards = all; at = Math.max(0, cards.findIndex((c) => c.date === cur)); nav();
       }).catch(() => {}), 1500);
     }).catch(() => { sheet.innerHTML = sheetHtml({ date: kst, category: "", quote: "" }); });
-    try { const { posts } = await TT.call("/api/posts?limit=3"); document.getElementById("newArts").innerHTML = TT.outbox.merge(posts, user).slice(0, 3).map(TT.postCard).join(""); } catch {}
+    if (user) try { const { posts } = await TT.call("/api/posts?limit=3"); document.getElementById("newArts").innerHTML = TT.outbox.merge(posts, user).slice(0, 3).map(TT.postCard).join(""); } catch {}
   });
 </script>
 </body>

@@ -1,10 +1,12 @@
-// 메일 보내기 — Gmail SMTP(앱 비밀번호). 환경변수 GMAIL_USER·GMAIL_APP_PASSWORD (Vercel 에만 두고 저장소에는 쓰지 않는다).
+// 메일 보내기 — Gmail SMTP(앱 비밀번호). 환경변수 MAIL_USERNAME·MAIL_PASSWORD (다른 서비스와 같은 이름·같은 Gmail 계정을 빌려 씀, 옛 이름 GMAIL_USER·GMAIL_APP_PASSWORD 도 받는다). Vercel 에만 두고 저장소에는 쓰지 않는다.
+// 보내는 사람 «이름» 과 메일 모양은 서비스마다 따로(여기=미드핑·티니핑풍, 저쪽=자기 이름·자기 스타일) — 주소만 같다.
 // 값이 없으면: 로컬 개발에선 터미널에 찍고(시험용), 배포 환경에선 던진다. ponytail: Gmail 하루 한도(약 500통) 안에서만 — 넘기면 전용 메일 서비스로.
 const nodemailer = require("nodemailer");
 const L = require("./_lib");
 
 let tx;
-const transport = () => (tx ??= nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: L.env.GMAIL_USER, pass: L.env.GMAIL_APP_PASSWORD } }));
+const user = () => L.env.MAIL_USERNAME || L.env.GMAIL_USER, pass = () => L.env.MAIL_PASSWORD || L.env.GMAIL_APP_PASSWORD;
+const transport = () => (tx ??= nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: user(), pass: pass() } }));
 
 // 비밀번호 찾기 메일 — 앱과 같은 팔레트(핑크·라벤더·연핑크), 미드핑이 말해 준다. 메일 클라이언트용이라 표 + 인라인 스타일.
 function codeMail(code, minutes) {
@@ -33,12 +35,12 @@ function codeMail(code, minutes) {
 }
 
 async function sendCode(to, code, minutes) {
-  if (!L.env.GMAIL_USER || !L.env.GMAIL_APP_PASSWORD) {
-    if (L.env.VERCEL) throw new Error("GMAIL_USER·GMAIL_APP_PASSWORD 가 설정되지 않았어요.");
+  if (!user() || !pass()) {
+    if (L.env.VERCEL) throw new Error("MAIL_USERNAME·MAIL_PASSWORD 가 설정되지 않았어요.");
     console.log(`[mail] to=${to} code=${code}`); return;
   }
   const m = codeMail(code, minutes);
-  await transport().sendMail({ from: `"미드핑 · HR T | 니핑" <${L.env.GMAIL_USER}>`, to, subject: m.subject, html: m.html, text: m.text });
+  await transport().sendMail({ from: `"미드핑 · HR T | 니핑" <${user()}>`, to, subject: m.subject, html: m.html, text: m.text });
 }
 
 module.exports = { codeMail, sendCode };

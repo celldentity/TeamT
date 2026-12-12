@@ -49,6 +49,22 @@
   .ar em.ai { background: var(--blush); color: var(--pink-ink); }
   .ar b { font-size: calc(var(--u) * 2.8); font-weight: 700; line-height: 1.35; }
   .none { font-size: calc(var(--u) * 2.4); color: var(--ink-soft); }
+  /* 흐름(flow): 단계 카드 + 화살표 · 질문(ask): 큰 질문 + 선택지 카드 */
+  .fl { display: flex; align-items: stretch; gap: calc(var(--u) * 1.4); }
+  .fl li { flex: 1; padding: calc(var(--u) * 3) calc(var(--u) * 2.2); text-align: center; border-radius: calc(var(--u) * 2.2); background: var(--blush); }
+  .fl li.c1 { background: var(--lavender-tint); }
+  .fl li.c2 { background: var(--lavender); }
+  .fl li.fl__a { flex: none; display: grid; place-items: center; padding: 0; background: none; font-size: calc(var(--u) * 3.6); font-weight: 800; color: var(--pink-deep); }
+  .fl b { display: block; font-size: calc(var(--u) * 3.2); font-weight: 800; line-height: 1.3; }
+  .fl span { display: block; margin-top: calc(var(--u) * 1.2); font-size: calc(var(--u) * 2.1); color: var(--ink-soft); line-height: 1.55; }
+  .ask__q { margin-bottom: calc(var(--u) * 3.4); font-size: calc(var(--u) * 3.3); font-weight: 800; line-height: 1.4; }
+  .ask__o { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--u) * 2.2); }
+  .ask__o li { padding: calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: var(--blush); }
+  .ask__o li:nth-child(even) { background: var(--lavender-tint); }
+  .ask__o li:nth-child(3n) { background: var(--lavender); }
+  .ask__o b { display: block; font-size: calc(var(--u) * 2.8); font-weight: 800; line-height: 1.3; }
+  .ask__o span { display: block; margin-top: calc(var(--u) * .9); font-size: calc(var(--u) * 2); color: var(--ink-soft); line-height: 1.55; }
+  .ask__f { margin-top: calc(var(--u) * 3.2); font-size: calc(var(--u) * 2.4); font-weight: 800; color: var(--pink-ink); }
   /* 아래 진행 막대·쪽수, 처음 안내, 시작 화면 */
   .pg { position: absolute; left: 0; bottom: 0; height: calc(var(--u) * .5); width: 100%; background: var(--pink-deep); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
   .no { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 2); font-size: calc(var(--u) * 1.5); font-weight: 700; color: var(--ph); }
@@ -83,6 +99,8 @@
     cover: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${esc(s.sub)}</p><p class="cover__f">${esc(s.foot)}</p></section>`,
     end: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${esc(s.sub)}</p></section>`,
     points: (s) => `<section class="sl"><h2 class="sl__t">${title(s.title)}</h2><ul class="pt">${s.points.map(([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`).join("")}</ul></section>`,
+    flow: (s) => `<section class="sl"><h2 class="sl__t">${title(s.title)}</h2><ul class="fl">${s.steps.map(([b, d], k) => `${k ? '<li class="fl__a" aria-hidden="true">→</li>' : ""}<li class="c${k % 3}"><b>${esc(b)}</b><span>${esc(d)}</span></li>`).join("")}</ul></section>`,
+    ask: (s) => `<section class="sl"><h2 class="sl__t">${title(s.title)}</h2><p class="ask__q">${esc(s.q)}</p><ul class="ask__o">${s.opts.map(([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`).join("")}</ul>${s.foot ? `<p class="ask__f">${esc(s.foot)}</p>` : ""}</section>`,
     members: (s) => `<section class="sl"><h2 class="sl__t">${title(s.title)}</h2><ul class="mem">${((mem && mem.members) || []).map((m) => `<li><div class="mem__av">${m.photoUrl ? `<img src="${esc(m.photoUrl)}" alt="">` : esc([...m.nickname][0] || "T")}</div><p class="mem__n">${esc(m.nickname)}</p>${m.bio ? `<p class="mem__b">${esc(m.bio)}</p>` : ""}</li>`).join("")}</ul></section>`,
     articles: (s) => `<section class="sl"><h2 class="sl__t">${title(s.title)}</h2>${posts && posts.posts && posts.posts.length ? `<ul class="ar">${posts.posts.slice(0, 4).map((p) => `<li><em${p.ai ? ' class="ai"' : ""}>${esc(p.category)}${p.ai ? " · AI" : ""}</em><b>${esc(p.title)}</b></li>`).join("")}</ul>` : '<p class="none">아직 올라온 글이 없어요.</p>'}</section>`,
   };

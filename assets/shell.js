@@ -306,6 +306,18 @@
     if (!el) { document.body.insertAdjacentHTML("beforeend", '<div class="toast" id="toast" role="status" aria-live="polite"></div>'); el = document.getElementById("toast"); }
     el.textContent = msg; el.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("is-on"), 2600);
   };
+  // 비밀번호 칸 «눈» 버튼: data-eye 가 붙은 password 칸에 «보기/숨기기» 를 붙인다(눌러서 켜고 끄는 방식, 칸의 포커스는 그대로).
+  const EYE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  TT.eye = (root = document) => root.querySelectorAll("input[data-eye]:not([data-eyed])").forEach((i) => {
+    i.dataset.eyed = "1";
+    const w = document.createElement("span"), b = document.createElement("button");
+    w.className = "pw"; i.before(w); w.append(i);
+    b.type = "button"; b.className = "pw__eye";
+    const paint = () => { const on = i.type === "text"; b.setAttribute("aria-label", on ? "비밀번호 숨기기" : "비밀번호 보기"); b.setAttribute("aria-pressed", on); b.innerHTML = EYE + (on ? '<path d="M3 3l18 18"/>' : "") + "</svg>"; };
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    b.addEventListener("click", () => { i.type = i.type === "text" ? "password" : "text"; paint(); });
+    paint(); w.append(b);
+  });
   TT.setBell = (n) => { appBadge(n); const b = document.getElementById("bellN"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; document.querySelector(".bell")?.setAttribute("aria-label", n ? `알림 ${n}개` : "알림"); };
   // ── 폰 알림(웹 푸시): 이 기기에서 켜고 끄기 ──
   const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;

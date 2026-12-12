@@ -57,7 +57,7 @@
         <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required>
       </label>
       <label class="field">비밀번호
-        <input name="password" type="password" placeholder="8자 이상" autocomplete="current-password" minlength="8" required>
+        <input name="password" type="password" data-eye placeholder="8자 이상" autocomplete="current-password" minlength="8" required>
       </label>
 
       <button class="more" type="button" id="more" aria-expanded="false" aria-controls="first">
@@ -88,10 +88,16 @@
       <p class="msg" id="fmsg" role="status"></p>
       <div id="fstep2" hidden>
         <label class="field">인증번호 6자리 <small>메일로 보냈어요 · 10분 안에</small>
-          <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+          <span class="pw pw--wide">
+            <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+            <button class="pw__eye pw__paste" type="button" id="fpaste">붙여넣기</button>
+          </span>
         </label>
         <label class="field">새 비밀번호
-          <input name="password" type="password" placeholder="8자 이상" autocomplete="new-password" minlength="8">
+          <input name="password" type="password" data-eye placeholder="8자 이상" autocomplete="new-password" minlength="8">
+        </label>
+        <label class="field">새 비밀번호 확인
+          <input name="password2" type="password" data-eye placeholder="한 번 더 입력" autocomplete="new-password" minlength="8">
         </label>
       </div>
       <div class="actions">
@@ -182,6 +188,13 @@
     $("#forgot").addEventListener("click", () => fopen(true));
     $("#fback").addEventListener("click", () => fopen(false));
     fresend.addEventListener("click", fsend);
+    // 인증번호 칸: 붙여넣은 «482 915» 같은 글도 숫자만 6자리로 정리, «붙여넣기» 버튼은 클립보드에서 바로 가져온다
+    const cleanCode = () => { fform.code.value = fform.code.value.replace(/\D/g, "").slice(0, 6); };
+    fform.code.addEventListener("input", cleanCode);
+    $("#fpaste").addEventListener("click", async () => {
+      try { fform.code.value = await navigator.clipboard.readText(); cleanCode(); fform.code.focus(); }
+      catch { fsay("붙여넣기가 막혀 있어요. 칸을 길게 눌러 붙여넣어 주세요.", false); }
+    });
     fform.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (fstep === 1) return fsend();
@@ -189,6 +202,7 @@
       if (code.length !== 6) { fsay("인증번호 6자리를 입력해 주세요.", false); return; }
       const pw = fform.password.value;
       if (pw.length < 8) { fsay("비밀번호는 8자 이상으로 정해 주세요.", false); return; }
+      if (pw !== fform.password2.value) { fsay("새 비밀번호가 서로 달라요. 눈 모양을 눌러 확인해 보세요.", false); return; }
       fbtn.disabled = true; fsay("");
       try { await TT.call("/api/auth?a=resetcode", "POST", { email: fform.email.value.trim(), code, password: pw }); location.href = "/"; }
       catch (x) { fsay(x.message, false); fbtn.disabled = false; }
@@ -202,18 +216,24 @@
       for (const n of ["email", "nickname"]) form[n].closest("label").hidden = true;
       $("#more").hidden = true;
       form.password.autocomplete = "new-password"; form.password.placeholder = "8자 이상";
+      const l1 = form.password.closest("label"), l2 = l1.cloneNode(true);   // 같은 칸을 하나 더 — «새 비밀번호 확인»
+      l1.firstChild.textContent = "새 비밀번호"; l2.firstChild.textContent = "새 비밀번호 확인";
+      Object.assign(l2.querySelector("input"), { name: "password2", placeholder: "한 번 더 입력", value: "" }); l1.after(l2);
+      TT.eye();
       $("#btn").textContent = "비밀번호 정하고 들어가기";
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = $("#btn"), err = $("#err"); err.textContent = "";
         const pw = form.password.value;
         if (pw.length < 8) { err.textContent = "비밀번호는 8자 이상으로 정해 주세요."; return; }
+        if (pw !== form.password2.value) { err.textContent = "새 비밀번호가 서로 달라요. 눈 모양을 눌러 확인해 보세요."; return; }
         btn.disabled = true; btn.textContent = "잠시만요…";
         try { await TT.call("/api/auth?a=reset", "POST", { token: resetTok, password: pw }); location.href = "/"; }
         catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "비밀번호 정하고 들어가기"; }
       });
       return;   // 아래 일반 로그인·가입 화면 준비는 하지 않는다
     }
+    TT.eye();   // 비밀번호 칸의 «보기» 눈 버튼
 
     // 초대 링크(/join?code=…)로 들어왔으면 코드를 확인하고, 유효하면 바로 가입 화면으로 연다
     const fromLink = norm(new URLSearchParams(location.search).get("code") || "");

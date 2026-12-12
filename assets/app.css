@@ -962,3 +962,11 @@ button.gal__it--v { cursor: zoom-in; }
 .home__guest .home__gtxt { margin: 8px 0 14px; font-size: .9375rem; line-height: 1.7; color: var(--ink-soft); word-break: keep-all; }
 .home__guest .home__gbtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .pending:not(.known) .top__r, .pending:not(.known) .tabbar--app { visibility: hidden; }   /* 로그인 여부를 아직 모르는 첫 순간엔 로그인 전용 메뉴를 가려, 비로그인 방문자에게 5칸 하단바가 잠깐 비치지 않게 한다 */
+
+/* 비밀번호 칸의 «보기» 눈 버튼, 인증번호 칸의 «붙여넣기» 버튼 */
+.pw { position: relative; display: block; }
+.pw input { padding-right: 48px; }
+.pw--wide input { padding-right: 92px; }
+.pw__eye { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; color: var(--ink-soft); background: none; border: 0; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pw__eye:hover, .pw__eye[aria-pressed="true"] { color: var(--ink); }
+.pw__paste { width: auto; padding: 0 14px; font: 700 .8125rem/1 "Noto Sans KR", var(--font); color: var(--pink-ink); }

@@ -10,7 +10,6 @@ const transport = () => (tx ??= nodemailer.createTransport({ host: "smtp.gmail.c
 
 // 비밀번호 찾기 메일 — 앱과 같은 팔레트(핑크·라벤더·연핑크), 미드핑이 말해 준다. 메일 클라이언트용이라 표 + 인라인 스타일.
 function codeMail(code, minutes) {
-  const boxes = [...code].map((d) => `<td style="padding:0 3px"><div style="width:42px;height:54px;line-height:54px;text-align:center;font-size:28px;font-weight:800;color:#2b2540;background:#f1ecfd;border:2px solid #dcd2fa;border-radius:12px">${d}</div></td>`).join("");
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#fff1f6;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff1f6"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="420" cellpadding="0" cellspacing="0" style="max-width:420px;width:100%;background:#fff;border-radius:22px;overflow:hidden;border:1px solid #f3dce7">
@@ -22,7 +21,9 @@ function codeMail(code, minutes) {
 <tr><td align="center" style="padding:12px 26px 8px;color:#2b2540;font-size:14px;line-height:1.75">
 비밀번호가 기억 안 나도 괜찮아요, 티 내도 돼요!<br>미드핑이 슝— 달려와서 번호 6자리를 놓고 갈게요.<br>아래 번호를 사이트에 입력하면 새 비밀번호를 정할 수 있어요.
 </td></tr>
-<tr><td align="center" style="padding:10px 0 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${boxes}</tr></table></td></tr>
+<tr><td align="center" style="padding:12px 22px 4px"><div style="display:inline-block;padding:14px 22px 14px 30px;font-size:34px;font-weight:800;letter-spacing:.32em;color:#2b2540;background:#f1ecfd;border:2px solid #dcd2fa;border-radius:16px;-webkit-user-select:all;user-select:all">${code}</div>
+<div style="margin-top:8px;color:#6b6480;font-size:12px">번호를 길게 누르거나 두 번 누르면 한 번에 선택돼요 → 복사</div></td></tr>
+<tr><td align="center" style="padding:14px 22px 0"><a href="https://tnieping.com/join" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:800;color:#2b2540;background:#f9a8cd;border-radius:99px;text-decoration:none">사이트에서 입력하러 가기 →</a></td></tr>
 <tr><td align="center" style="padding:14px 22px 6px;color:#6b6480;font-size:13px">⏰ ${minutes}분 안에 입력해 주세요</td></tr>
 <tr><td style="padding:18px 22px 26px"><div style="background:#fff1f6;border-radius:12px;padding:12px 14px;color:#6b6480;font-size:12px;line-height:1.6">
 혹시 내가 요청한 게 아니라면 이 메일은 그냥 지워 주세요. 번호를 알려 주지 않는 한 비밀번호는 그대로예요. 미드핑은 번호를 절대 먼저 물어보지 않아요 — 누구에게도 알려 주지 마세요.

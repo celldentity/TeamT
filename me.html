@@ -94,10 +94,13 @@
   </button>
   <form class="form" id="pwForm" novalidate hidden>
     <label class="field">지금 비밀번호
-      <input name="cur" type="password" autocomplete="current-password" required>
+      <input name="cur" type="password" data-eye autocomplete="current-password" required>
     </label>
     <label class="field">새 비밀번호 <small>8자 이상</small>
-      <input name="next" type="password" autocomplete="new-password" minlength="8" required>
+      <input name="next" type="password" data-eye autocomplete="new-password" minlength="8" required>
+    </label>
+    <label class="field">새 비밀번호 확인
+      <input name="next2" type="password" data-eye placeholder="한 번 더 입력" autocomplete="new-password" minlength="8" required>
     </label>
     <p class="msg" id="pwMsg" role="status"></p>
     <button class="btn btn--block" type="submit" id="pwBtn">비밀번호 바꾸기</button>
@@ -218,11 +221,13 @@
       busy(btn, false, "저장");
     });
 
+    TT.eye();
     $("#pwMore").addEventListener("click", () => { const f = $("#pwForm"); f.hidden = !f.hidden; $("#pwMore").setAttribute("aria-expanded", String(!f.hidden)); });
     $("#pwForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const f = e.currentTarget, msg = $("#pwMsg"), btn = $("#pwBtn"); msg.className = "msg"; msg.textContent = "";
       if (f.next.value.length < 8) { msg.className = "msg msg--err"; msg.textContent = "새 비밀번호는 8자 이상으로 정해 주세요."; return; }
+      if (f.next.value !== f.next2.value) { msg.className = "msg msg--err"; msg.textContent = "새 비밀번호가 서로 달라요. 눈 모양을 눌러 확인해 보세요."; return; }
       busy(btn, true, "비밀번호 바꾸기");
       try { await TT.call("/api/me", "PATCH", { currentPassword: f.cur.value, newPassword: f.next.value }); f.reset(); msg.className = "msg msg--ok"; msg.textContent = "바꿨어요."; }
       catch (x) { msg.className = "msg msg--err"; msg.textContent = x.message; }

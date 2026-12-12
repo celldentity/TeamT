@@ -88,6 +88,20 @@
     <p class="msg" id="profMsg" role="status"></p>
     <button class="btn btn--block" type="submit" id="profBtn">저장</button>
   </form>
+  <button class="more" type="button" id="pwMore" aria-expanded="false" aria-controls="pwForm">
+    비밀번호 바꾸기
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <form class="form" id="pwForm" novalidate hidden>
+    <label class="field">지금 비밀번호
+      <input name="cur" type="password" autocomplete="current-password" required>
+    </label>
+    <label class="field">새 비밀번호 <small>8자 이상</small>
+      <input name="next" type="password" autocomplete="new-password" minlength="8" required>
+    </label>
+    <p class="msg" id="pwMsg" role="status"></p>
+    <button class="btn btn--block" type="submit" id="pwBtn">비밀번호 바꾸기</button>
+  </form>
   </div>
 </div>
 <div class="sh" id="sh-push" role="dialog" aria-modal="true" aria-labelledby="sh-push-t" hidden>
@@ -202,6 +216,17 @@
       try { const { user: u } = await TT.call("/api/me", "PATCH", { nickname: $("#nickInput").value, bio: $("#bioInput").value }); render(u); msg.className = "msg msg--ok"; msg.textContent = "저장했어요."; }
       catch (x) { msg.className = "msg msg--err"; msg.textContent = x.message; }
       busy(btn, false, "저장");
+    });
+
+    $("#pwMore").addEventListener("click", () => { const f = $("#pwForm"); f.hidden = !f.hidden; $("#pwMore").setAttribute("aria-expanded", String(!f.hidden)); });
+    $("#pwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, msg = $("#pwMsg"), btn = $("#pwBtn"); msg.className = "msg"; msg.textContent = "";
+      if (f.next.value.length < 8) { msg.className = "msg msg--err"; msg.textContent = "새 비밀번호는 8자 이상으로 정해 주세요."; return; }
+      busy(btn, true, "비밀번호 바꾸기");
+      try { await TT.call("/api/me", "PATCH", { currentPassword: f.cur.value, newPassword: f.next.value }); f.reset(); msg.className = "msg msg--ok"; msg.textContent = "바꿨어요."; }
+      catch (x) { msg.className = "msg msg--err"; msg.textContent = x.message; }
+      busy(btn, false, "비밀번호 바꾸기");
     });
 
     // 사진을 고르면 «사진 자르기» 창이 열린다 — 끌어서 위치, 막대·휠·두 손가락으로 크기를 맞춘 뒤 «적용».

@@ -122,6 +122,17 @@ CREATE = [
       UNIQUE KEY uq_notice_day (user_id, kind, day),
       KEY ix_notice_user (user_id, created_at)
     ) CHARACTER SET utf8mb4""",
+    # 비밀번호 찾기 인증번호(6자리): 사용자당 한 줄. 번호 자체가 아니라 서명 해시만 저장하고, 10분 뒤 만료·5번 틀리면 폐기.
+    # sent_at = 마지막 발송(1분 쿨다운), n_hour/hour_at = 1시간 안 발송 횟수(메일 폭탄 방지)
+    """CREATE TABLE IF NOT EXISTS pw_resets (
+      user_id    BIGINT NOT NULL PRIMARY KEY,
+      code_hash  CHAR(64) NOT NULL,
+      expires_at DATETIME NOT NULL,
+      tries      TINYINT NOT NULL DEFAULT 0,
+      sent_at    DATETIME NOT NULL,
+      n_hour     TINYINT NOT NULL DEFAULT 1,
+      hour_at    DATETIME NOT NULL
+    ) CHARACTER SET utf8mb4""",
     # 크론 실행 기록: Vercel 이 정말 부르고 있는지 확인용(2주 뒤 자동 정리)
     """CREATE TABLE IF NOT EXISTS cron_runs (
       id     BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,

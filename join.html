@@ -76,6 +76,28 @@
         <p class="msg msg--err" id="err" role="alert"></p>
         <button class="btn btn--block" type="submit" id="btn">들어가기</button>
         <button class="swap" type="button" id="swap" hidden></button>
+        <button class="swap" type="button" id="forgot" hidden>비밀번호를 잊었어요</button>
+      </div>
+    </form>
+
+    <!-- 비밀번호 찾기: 이메일 → 인증번호 6자리 메일 → 번호 + 새 비밀번호 -->
+    <form class="form" id="fform" novalidate hidden>
+      <label class="field">가입한 이메일
+        <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required>
+      </label>
+      <p class="msg" id="fmsg" role="status"></p>
+      <div id="fstep2" hidden>
+        <label class="field">인증번호 6자리 <small>메일로 보냈어요 · 10분 안에</small>
+          <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        </label>
+        <label class="field">새 비밀번호
+          <input name="password" type="password" placeholder="8자 이상" autocomplete="new-password" minlength="8">
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn btn--block" type="submit" id="fbtn">인증번호 받기</button>
+        <button class="swap" type="button" id="fresend" hidden>인증번호 다시 받기</button>
+        <button class="swap" type="button" id="fback">로그인 화면으로 돌아가기</button>
       </div>
     </form>
   </div>
@@ -100,6 +122,7 @@
       $("#more").classList.remove("attn");
       form.password.autocomplete = join ? "new-password" : "current-password";
       $("#swap").hidden = !invite;
+      $("#forgot").hidden = m !== "login";
       if (invite) { $("#swap").textContent = m === "invite" ? "이미 가입했어요 · 로그인" : "초대장으로 가입하기"; form.code.value = m === "invite" ? invite.code : ""; }
       $("#err").textContent = "";
       if (m === "invite") {
@@ -128,6 +151,69 @@
       } catch (x) { msg.className = "msg msg--err"; msg.textContent = x.message; }
     }
     form.code.addEventListener("input", check);
+
+    // 비밀번호 찾기 — 1) 이메일로 인증번호 받기 2) 번호 + 새 비밀번호 입력(맞으면 바로 로그인). 서버는 가입 여부와 상관없이 같은 답을 준다.
+    const fform = $("#fform"), fmsg = $("#fmsg"), fbtn = $("#fbtn"), fresend = $("#fresend");
+    let fstep = 1, fwait;
+    const fsay = (t, ok) => { fmsg.className = "msg" + (ok === true ? " msg--ok" : ok === false ? " msg--err" : ""); fmsg.textContent = t; };
+    function cooldown(n) {
+      clearInterval(fwait); fresend.hidden = false; fresend.disabled = true;
+      const tick = () => { fresend.textContent = n > 0 ? `인증번호 다시 받기 (${n}초)` : "인증번호 다시 받기"; fresend.disabled = n > 0; if (n-- <= 0) clearInterval(fwait); };
+      tick(); fwait = setInterval(tick, 1000);
+    }
+    function fopen(on) {
+      form.hidden = on; fform.hidden = !on;
+      if (on) {
+        $("#gate-title").innerHTML = "비밀번호를<br>찾아 드릴게요"; $("#gate-sub").textContent = "가입한 이메일로 인증번호 6자리를 보내 드려요.";
+        fform.email.value ||= form.email.value.trim(); fform.email.focus();
+      } else { clearInterval(fwait); fstep = 1; $("#fstep2").hidden = true; fresend.hidden = true; fbtn.textContent = "인증번호 받기"; fsay(""); setMode("login"); }
+    }
+    async function fsend() {
+      const email = fform.email.value.trim();
+      if (!email) { fsay("이메일을 입력해 주세요.", false); return; }
+      fbtn.disabled = true; fsay("");
+      try {
+        await TT.call("/api/auth?a=forgot", "POST", { email });
+        fstep = 2; $("#fstep2").hidden = false; fbtn.textContent = "비밀번호 정하고 들어가기"; fform.code.focus();
+        fsay("가입한 이메일이라면 인증번호를 보냈어요. 안 보이면 스팸함도 확인해 주세요.", true); cooldown(60);
+      } catch (x) { fsay(x.message, false); }
+      fbtn.disabled = false;
+    }
+    $("#forgot").addEventListener("click", () => fopen(true));
+    $("#fback").addEventListener("click", () => fopen(false));
+    fresend.addEventListener("click", fsend);
+    fform.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (fstep === 1) return fsend();
+      const code = fform.code.value.replace(/\D/g, "");
+      if (code.length !== 6) { fsay("인증번호 6자리를 입력해 주세요.", false); return; }
+      const pw = fform.password.value;
+      if (pw.length < 8) { fsay("비밀번호는 8자 이상으로 정해 주세요.", false); return; }
+      fbtn.disabled = true; fsay("");
+      try { await TT.call("/api/auth?a=resetcode", "POST", { email: fform.email.value.trim(), code, password: pw }); location.href = "/"; }
+      catch (x) { fsay(x.message, false); fbtn.disabled = false; }
+    });
+
+    // 재설정 링크(/join?reset=…): 새 비밀번호 한 칸만 보여 주고, 정하면 바로 로그인된다
+    const resetTok = new URLSearchParams(location.search).get("reset");
+    if (resetTok) {
+      $("#gate-title").innerHTML = "새 비밀번호를<br>정해 주세요";
+      $("#gate-sub").textContent = "운영자가 보낸 링크예요. 한 번만 쓸 수 있고 곧 만료돼요.";
+      for (const n of ["email", "nickname"]) form[n].closest("label").hidden = true;
+      $("#more").hidden = true;
+      form.password.autocomplete = "new-password"; form.password.placeholder = "8자 이상";
+      $("#btn").textContent = "비밀번호 정하고 들어가기";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = $("#btn"), err = $("#err"); err.textContent = "";
+        const pw = form.password.value;
+        if (pw.length < 8) { err.textContent = "비밀번호는 8자 이상으로 정해 주세요."; return; }
+        btn.disabled = true; btn.textContent = "잠시만요…";
+        try { await TT.call("/api/auth?a=reset", "POST", { token: resetTok, password: pw }); location.href = "/"; }
+        catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = "비밀번호 정하고 들어가기"; }
+      });
+      return;   // 아래 일반 로그인·가입 화면 준비는 하지 않는다
+    }
 
     // 초대 링크(/join?code=…)로 들어왔으면 코드를 확인하고, 유효하면 바로 가입 화면으로 연다
     const fromLink = norm(new URLSearchParams(location.search).get("code") || "");

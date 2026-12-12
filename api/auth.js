@@ -1,7 +1,10 @@
 // POST /api/auth?a=enter|signup|login|logout   (JSON 만 받는다)
 //   enter  : 한 번에 들어가기 — 이미 가입한 이메일이면 로그인, 처음이면 초대장으로 가입(code·nickname 필요)
 //   signup : 초대장 코드로 가입만 / login : 로그인만 (enter 가 둘을 합친 것)
+//   reset  : 재설정 링크 토큰 + 새 비밀번호 {token, password} (api/_reset.js)
+//   forgot : 가입 이메일로 인증번호 6자리 보내기 {email} / resetcode : 번호 + 새 비밀번호 {email, code, password}
 const L = require("./_lib");
+const R = require("./_reset");
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DUMMY = "s1$AAAAAAAAAAAAAAAAAAAAAA==$" + Buffer.alloc(64).toString("base64"); // 없는 이메일도 같은 시간이 걸리게
@@ -51,10 +54,35 @@ module.exports = async (req, res) => {
 
     if (a === "logout") { L.clearSession(req, res); return L.json(res, 200, { ok: true }); }
 
+    if (a === "reset") { // 관리자가 건넨 일회용 링크(scripts/reset_pw.js)로 새 비밀번호를 정한다. 성공하면 바로 로그인된다.
+      const bad = R.pwError(String(b.password || ""));
+      if (bad) return L.json(res, 400, { error: bad });
+      const u = await R.verify(b.token);
+      if (!u) return L.json(res, 403, { error: "만료됐거나 이미 쓴 링크예요. 운영자에게 새 링크를 요청해 주세요." });
+      await L.db().query("UPDATE users SET pw_hash = ? WHERE id = ?", [await L.hashPw(String(b.password)), u.id]);
+      L.setSession(req, res, u.id);
+      return L.json(res, 200, { ok: true });
+    }
+
     const email = String(b.email || "").trim().toLowerCase(), password = String(b.password || "");
     const nickname = String(b.nickname || "").trim(), code = L.normCode(b.code);
 
     if (a === "login") return send(await login(req, res, { email, password }));
+
+    if (a === "forgot") { // 인증번호 메일 보내기. 가입 여부·쿨다운·한도가 새지 않게 결과와 상관없이 항상 같은 답을 준다.
+      if (EMAIL.test(email) && email.length <= 190) await R.sendCode(email).catch((e) => console.error("forgot", e));
+      return L.json(res, 200, { ok: true });
+    }
+
+    if (a === "resetcode") { // 메일로 받은 6자리 + 새 비밀번호 {email, code, password}. 성공하면 바로 로그인된다.
+      const bad = R.pwError(password);
+      if (bad) return L.json(res, 400, { error: bad });
+      const u = await R.checkCode(email, String(b.code || "").replace(/\D/g, ""));
+      if (!u) return L.json(res, 403, { error: "인증번호가 맞지 않거나 만료됐어요. 번호를 다시 받아 주세요." });
+      await L.db().query("UPDATE users SET pw_hash = ? WHERE id = ?", [await L.hashPw(password), u.id]);
+      L.setSession(req, res, u.id);
+      return L.json(res, 200, { ok: true });
+    }
 
     if (a === "signup") {
       if (code.length !== 12) return L.json(res, 403, { error: "초대장 코드를 확인해 주세요." });

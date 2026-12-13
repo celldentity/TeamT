@@ -394,7 +394,7 @@
       a.latest = m ? m.latest : 0; a.tag = tag;
       if (m) { if (v.m == null) { v.m = m.latest; } else a.minutes = m.count; }
       // 옛 방식(ETag·수정시각·글자 지문)으로 기억해 둔 값이거나 처음이면 조용히 지금 것으로 바꾼다(알림 없이). 이후엔 판 번호가 올라갔을 때만 알린다.
-      if (tag) { if (v.d == null || !String(v.d).startsWith("r:")) v.d = tag; else if (v.d !== tag) a.deck = 1; }
+      if (tag) { if (v.d == null || !String(v.d).startsWith("r:")) v.d = tag; else if (v.d !== tag) { if (u.admin) a.deck = 1; else v.d = tag; } }   // «발표 자료가 바뀌었어요» 는 운영자에게만 띄운다(다른 발표자는 조용히 새 판으로 맞춤, 2026-12-13 요청)
       seenPut(v); paintAlerts();
     })();
     return TT.alerts;

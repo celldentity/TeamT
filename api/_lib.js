@@ -54,7 +54,9 @@ async function currentUser(req) {
 }
 const photoUrl = (u) => (u.photo_v > 0 ? `/api/photo?u=${u.id}&v=${u.photo_v}` : null);
 const coverUrl = (u) => (u.cover_v > 0 ? `/api/photo?u=${u.id}&k=cover&v=${u.cover_v}` : null);
-const publicUser = (u) => ({ id: u.id, email: u.email, nickname: u.nickname, bio: u.bio || "", photoUrl: photoUrl(u), coverUrl: coverUrl(u), presenter: !!u.presenter });
+// 운영자 = 환경변수 DOMAIN_NOTICE_EMAIL 의 이메일로 가입한 팀원(도메인 만료·토론 리포트 알림을 받는 그 사람). 내 정보에만 실어 보낸다(남의 정보에는 안 씀).
+const isAdmin = (u) => { const e = String(env.DOMAIN_NOTICE_EMAIL || "").trim().toLowerCase(); return !!e && String(u.email || "").toLowerCase() === e; };
+const publicUser = (u) => ({ id: u.id, email: u.email, nickname: u.nickname, bio: u.bio || "", photoUrl: photoUrl(u), coverUrl: coverUrl(u), presenter: !!u.presenter, admin: isAdmin(u) });
 const len = (s) => [...String(s)].length; // 이모지도 1글자로 센다
 
 // 초대장 정책 — 숫자 하나로 조정한다

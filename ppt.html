@@ -16,11 +16,25 @@
   /* 발표 화면: 16:9 무대를 창 크기에 맞춰 키우고(--u = 무대 폭의 1%), 남는 자리는 라벤더 바탕. 모든 글자·간격이 --u 로 같이 커진다. */
   html, body { height: 100%; overflow: hidden; background: var(--outside); }
   body { font-family: "Noto Sans KR", var(--font); }
-  .stage { --u: min(1vw, 1.7778vh); position: fixed; inset: 0; margin: auto; width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); background: var(--paper); overflow: hidden; }
+  .stage { --u: min(1vw, 1.7778vh); position: fixed; inset: 0; margin: auto; width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); background: var(--blush); overflow: hidden; }
   body.wait .stage { visibility: hidden; }
   .sl { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; padding: calc(var(--u) * 6) calc(var(--u) * 9) 0; opacity: 0; visibility: hidden; transform: translateX(calc(var(--u) * 2)); transition: opacity .35s ease, transform .35s ease, visibility 0s .35s; }
   .sl.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .35s ease; }
   .sl.past { transform: translateX(calc(var(--u) * -2)); }
+  /* 배경(.bg): 겨울 하늘 + 뒤편 눈 덮인 마을 + 바닥에 쌓인 눈 + 계속 내리는 눈(canvas). 장들 아래에 깔리고 표지·마무리에서는 하늘이 걷혀 연핑크가 된다 */
+  .bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .bg__sky { position: absolute; inset: 0; background: linear-gradient(180deg, #efe9fc 0%, #f8f5ff 42%, #fff 100%); transition: opacity .35s; }
+  .stage.cv .bg__sky { opacity: 0; }
+  .bg__v { position: absolute; right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 2.6); width: calc(var(--u) * 56); height: auto; }
+  .bg__g { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 5.2); }
+  .bg__s { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* 오른쪽 위 캐릭터: 한 손가락을 입에 대고 고개를 갸우뚱, 물음표가 둥실 */
+  .hs { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 1.4); width: calc(var(--u) * 11); height: auto; overflow: visible; pointer-events: none; }
+  .hs__b { transform-origin: 85px 155px; animation: hsTilt 3.6s ease-in-out infinite; }
+  .hs__q text { font-weight: 800; animation: hsQ 2.6s ease-in-out infinite; }
+  .hs__q text + text { animation-delay: -1.3s; }
+  @keyframes hsTilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-12deg); } }
+  @keyframes hsQ { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-6px); opacity: .55; } }
   /* 모든 장 공통 머리: 작은 알약 글자 → 제목 → 한 줄 설명. 본문(.bd)은 남는 자리의 세로 가운데에 놓인다 */
   .sl__h { margin-bottom: calc(var(--u) * 2.6); }
   .sl__k { display: inline-block; margin-bottom: calc(var(--u) * 1.1); padding: calc(var(--u) * .35) calc(var(--u) * 1.3); border-radius: 99px; background: var(--blush); color: var(--pink-ink); font-size: calc(var(--u) * 1.4); font-weight: 800; letter-spacing: .02em; }
@@ -30,7 +44,7 @@
   /* 제목 안의 «|» → 글자 높이에 맞춘 핑크 막대(글자 «|» 는 줄 아래로 삐져나와 아랫줄과 붙었다) */
   .vbar { display: inline-block; width: .1em; height: .74em; margin: 0 .3em; border-radius: .06em; background: var(--pink-deep); vertical-align: -.04em; }
   /* 표지·마무리: 큰 글 + 마스코트 */
-  .cover { justify-content: center; padding-top: 0; background: var(--blush); }
+  .cover { justify-content: center; padding-top: 0; }
   .cover__t { position: relative; z-index: 1; font-size: calc(var(--u) * 6.6); font-weight: 800; line-height: 1.32; letter-spacing: -.03em; max-width: 60%; }
   .cover__s { position: relative; z-index: 1; max-width: 56%; margin-top: calc(var(--u) * 2.2); font-size: calc(var(--u) * 2.2); font-weight: 500; color: var(--ink-soft); }
   .cover__f { position: absolute; left: calc(var(--u) * 9); bottom: calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); font-weight: 700; color: var(--ink-soft); }
@@ -222,7 +236,7 @@
   .go p { color: var(--ink-soft); }
   .go button { padding: 16px 34px; font: inherit; font-size: 1.125rem; font-weight: 800; color: #fff; background: var(--ink); border: 0; border-radius: 16px; cursor: pointer; }
   .go kbd { padding: 2px 8px; font: inherit; font-weight: 700; background: #fff; border: 1.5px solid var(--field); border-radius: 8px; }
-  @media (prefers-reduced-motion: reduce) { .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hs__b, .hs__q text { animation: none; } .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
 </style>
 </head>
 <body class="wait">
@@ -243,7 +257,18 @@
   const [posts, tcs] = await Promise.all([get("/api/posts?limit=4"), get("/api/teamcards")]);
   // 장 공통 머리(작은 알약 글자 + 제목 + 한 줄 설명)와 본문 틀
   const hd = (s) => `<header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2>${s.lead ? `<p class="sl__l">${esc(s.lead)}</p>` : ""}</header>`;
-  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div></section>`;
+  // 오른쪽 위 캐릭터(미드핑 느낌의 라벤더 동글이): 손가락을 입에 대고 갸우뚱, 물음표가 남는다. 빈 자리가 있는 장(sec 로 그리는 장)마다 붙고 hush:false 로 뺄 수 있다.
+  const HUSH = `<svg class="hs" viewBox="0 0 170 175" aria-hidden="true"><g class="hs__q"><text x="124" y="40" font-size="38" fill="#e77fb0">?</text><text x="146" y="70" font-size="24" fill="#b9a6f0">?</text></g><g class="hs__b"><path d="M36 108C14 96 8 122 27 133 36 129 40 118 36 108Z" fill="#f5b6d6"/><path d="M134 108C156 96 162 122 143 133 134 129 130 118 134 108Z" fill="#f5b6d6"/><path d="M42 56 46 22Q48 14 56 19L78 40Z" fill="#c9b7f1"/><path d="M50 46 52 29 67 41Z" fill="#f9a8cd"/><path d="M128 56 124 22Q122 14 114 19L92 40Z" fill="#c9b7f1"/><path d="M120 46 118 29 103 41Z" fill="#f9a8cd"/><ellipse cx="85" cy="100" rx="52" ry="54" fill="#cdbdf3"/><ellipse cx="85" cy="120" rx="34" ry="30" fill="#e6dcfa"/><ellipse cx="62" cy="154" rx="15" ry="8" fill="#bba7ee"/><ellipse cx="108" cy="154" rx="15" ry="8" fill="#bba7ee"/><ellipse cx="66" cy="92" rx="7" ry="9" fill="#2a2433"/><circle cx="69" cy="88" r="3" fill="#fff"/><circle cx="64" cy="96" r="1.4" fill="#fff"/><ellipse cx="104" cy="90" rx="7" ry="9" fill="#2a2433"/><circle cx="107" cy="86" r="3" fill="#fff"/><circle cx="102" cy="94" r="1.4" fill="#fff"/><path d="M95 76Q104 69 113 75" stroke="#7a6aa8" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="51" cy="108" rx="8" ry="5" fill="#f9a8cd" opacity=".75"/><ellipse cx="120" cy="106" rx="8" ry="5" fill="#f9a8cd" opacity=".75"/><path d="M127 142C124 128 108 121 92 114" stroke="#bfaaf0" stroke-width="13" stroke-linecap="round" fill="none"/><rect x="80" y="98" width="9" height="19" rx="4.5" fill="#dcd0f8" transform="rotate(-8 85 108)"/><circle cx="93" cy="115" r="7" fill="#d3c4f6"/></g></svg>`;
+  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div>${s.hush === false ? "" : HUSH}</section>`;
+  // 배경: 눈 덮인 마을(오른쪽 뒤) · 바닥에 쌓인 눈 · 내리는 눈(canvas)
+  const SR = (a, p, b) => { const d = `M${a} L${p} L${b}`; return `<path d="${d}" fill="none" stroke="#dcd2fa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  const house = (x, w, h, wall, roof, rh) => {
+    const by = 130, ty = by - h, A = `${x - 7},${ty + 4}`, P = `${x + w / 2},${ty - rh}`, B = `${x + w + 7},${ty + 4}`, wy = ty + h * .22, wins = w > 46 ? [x + w * .16, x + w * .6] : [x + w * .34];
+    return `<rect x="${x + w * .66}" y="${ty - rh * .6}" width="9" height="20" rx="2" fill="${roof}"/><rect x="${x + w * .66 - 1}" y="${ty - rh * .6 - 3}" width="11" height="5" rx="2.5" fill="#fff"/><rect x="${x}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${wall}"/><polygon points="${A} ${P} ${B}" fill="${roof}"/>${SR(A, P, B)}${wins.map((wx) => `<rect x="${wx}" y="${wy}" width="11" height="11" rx="2.5" fill="#ffe39a"/><path d="M${wx + 5.5} ${wy}v11M${wx} ${wy + 5.5}h11" stroke="${wall}" stroke-width="1.4"/>`).join("")}<rect x="${x + w / 2 - 5}" y="${by - 17}" width="10" height="17" rx="3" fill="${roof}" opacity=".85"/>`;
+  };
+  const tree = (cx, k, col) => { const by = 130, tri = (w, h, y) => `<polygon points="${cx - w / 2},${y} ${cx},${y - h} ${cx + w / 2},${y}" fill="${col}"/><path d="M${cx - w / 2 + 2},${y - 1} L${cx},${y - h + 1} L${cx + w / 2 - 2},${y - 1}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; return `<rect x="${cx - 2.5}" y="${by - 8}" width="5" height="8" fill="#b89a86"/>${tri(26 * k, 22 * k, by - 6)}${tri(21 * k, 20 * k, by - 6 - 14 * k)}${tri(15 * k, 18 * k, by - 6 - 27 * k)}`; };
+  const snowman = (cx) => `<circle cx="${cx}" cy="121" r="10" fill="#fff" stroke="#dcd2fa" stroke-width="1.6"/><circle cx="${cx}" cy="106" r="7.5" fill="#fff" stroke="#dcd2fa" stroke-width="1.6"/><circle cx="${cx - 2.6}" cy="104.5" r="1.1" fill="#2a2433"/><circle cx="${cx + 2.6}" cy="104.5" r="1.1" fill="#2a2433"/><polygon points="${cx},107 ${cx + 7},108.5 ${cx},110" fill="#f0a67a"/><rect x="${cx - 8}" y="111" width="16" height="3.4" rx="1.7" fill="#e77fb0"/>`;
+  const BG = `<div class="bg" aria-hidden="true"><div class="bg__sky"></div><svg class="bg__v" viewBox="0 0 470 140">${tree(18, 1.1, "#a9d9c3")}${house(34, 54, 40, "#f8cfe1", "#e98ab6", 26)}${house(104, 46, 52, "#d7ccf4", "#a994e6", 24)}${tree(168, 1.3, "#9fd2bb")}${snowman(200)}${house(226, 60, 46, "#fde0c6", "#f0a67a", 28)}${tree(306, 1, "#b3dfca")}${house(326, 52, 38, "#cfe9f4", "#7fbdd6", 26)}${house(394, 50, 30, "#f8cfe1", "#e98ab6", 22)}${tree(458, 1.15, "#a9d9c3")}<rect x="0" y="128" width="470" height="12" fill="#fff"/></svg><svg class="bg__g" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 60V26Q70 8 150 22T310 18T470 24T640 14T800 24T1000 16V60Z" fill="#e6def9"/><path d="M0 60V36Q80 20 170 32T340 28T520 34T690 26T860 34T1000 28V60Z" fill="#fff"/></svg><canvas class="bg__s"></canvas></div>`;
   const li = (rows, f) => rows.map(f).join("");
   // 표 관계도(erd)의 표 카드. 줄마다 data-f="표.칸" 이라 선을 그을 때 그 줄의 높이를 찾는다. 태그: PK 기본키 · FK 다른 표의 번호 · 해시
   const TB = (name, rows, cls = "") => `<div class="tb ${cls}" data-t="${name}"><h4>${name}</h4><ul>${li(rows, ([f, tag]) => `<li data-f="${name}.${f}"${tag === "PK" || tag === "FK" ? " data-r" : ""}${name === "users" && f === "pw_hash" ? " data-open" : ""}${tag === "해시" ? ' class="hash"' : ""}><span>${f}</span>${tag ? `<em>${tag}</em>` : ""}</li>`)}</ul></div>`;
@@ -290,7 +315,7 @@
       <p class="hm__n">잊어버리면 찾아 드릴 수 없어요 — «비밀번호를 잊었어요»로 이메일 인증번호를 받아 새로 정해요</p>
     </div></div>`, " dn"),
   };
-  stage.insertAdjacentHTML("afterbegin", window.DECK.filter((s) => !(s.t === "team" && !(tcs && tcs.cards && tcs.cards.length)) && !(s.t === "articles" && !posts)).map((s) => draw[s.t](s)).join(""));
+  stage.insertAdjacentHTML("afterbegin", BG + window.DECK.filter((s) => !(s.t === "team" && !(tcs && tcs.cards && tcs.cards.length)) && !(s.t === "articles" && !posts)).map((s) => draw[s.t](s)).join(""));
   // 표 관계도의 선: 줄(칸)에서 다른 표의 번호 줄로. 같은 줄의 표끼리는 옆으로, 아래 줄은 위 줄 표의 아래쪽으로 곡선을 잇는다.
   const LINKS = [["invites.created_by", "users.id", "--pink-deep", 0, 0], ["posts.author_id", "users.id", "--lavender-deep", 0, 0], ["comments.post_id", "posts.id", "--pink-deep", 0, 0], ["post_media.comment_id", "comments.id", "--lavender-deep", 0, 0], ["pw_resets.user_id", "users.id", "--pink-deep", 2, -3.2], ["push_subs.user_id", "users.id", "--lavender-deep", 0, 0], ["points.user_id", "users.id", "--pink-deep", -2, 3.2], ["likes.target_id", "posts.id", "--lavender-deep", -2, 2.4]];
   const drawER = () => {
@@ -326,6 +351,24 @@
     phoneLoad(b.closest(".sl"), b.dataset.u);
   });
   addEventListener("resize", scalePhones);
+  // 눈 내리기: 90송이가 천천히 흔들리며 떨어진다. 탭이 가려지면 브라우저가 멈추고, «동작 줄이기» 설정이면 한 번만 그린다.
+  (() => {
+    const cv = stage.querySelector(".bg__s"), g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W = 0, H = 0, u = 1, last = 0;
+    const fl = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: .18 + Math.random() * .36, v: 2.4 + Math.random() * 4, a: .6 + Math.random() * 1.6, f: .5 + Math.random() * 1.2, p: Math.random() * 6.28 }));
+    const size = () => { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); u = W / 100; };
+    const paint = (t) => {
+      g.clearRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.96)"; g.strokeStyle = "rgba(167,146,232,.5)"; g.lineWidth = Math.max(1, u * .07);
+      for (const s of fl) { const x = s.x * W + Math.sin(t * s.f + s.p) * s.a * u; g.beginPath(); g.arc(x, s.y * H, s.r * u, 0, 6.2832); g.fill(); g.stroke(); }
+    };
+    const tick = (now) => {
+      const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+      for (const s of fl) { s.y += (s.v * u * dt) / H; if (s.y * H > H + s.r * u) { s.y = -s.r * u / H; s.x = Math.random(); } }
+      paint(now / 1000); requestAnimationFrame(tick);
+    };
+    size(); addEventListener("resize", size);
+    still ? paint(0) : requestAnimationFrame(tick);
+  })();
   // 표 관계도: 칸(표.칸) → 가리키는 번호 칸. 선이 없는 연결도 줄 강조는 한다. 선은 drawER 의 LINKS 와 «칸>칸» 이름으로 맞춘다.
   const REL = [["invites.created_by", "users.id"], ["invites.used_by", "users.id"], ["posts.author_id", "users.id"], ["comments.post_id", "posts.id"], ["comments.parent_id", "comments.id"], ["comments.author_id", "users.id"], ["post_media.post_id", "posts.id"], ["post_media.comment_id", "comments.id"], ["post_media.owner_id", "users.id"], ["pw_resets.user_id", "users.id"], ["push_subs.user_id", "users.id"], ["points.user_id", "users.id"], ["points.post_id", "posts.id"], ["likes.target_id", "posts.id"], ["likes.user_id", "users.id"]];
   const erHover = (er, f) => {
@@ -352,6 +395,7 @@
   let cur = Math.min(N - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
   const go = (i) => {
     cur = Math.min(N - 1, Math.max(0, i)); hashClose(true);
+    stage.classList.toggle("cv", slides[cur].classList.contains("cover"));   // 표지·마무리는 하늘 대신 연핑크 바탕
     slides.forEach((el, k) => { el.classList.toggle("on", k === cur); el.classList.toggle("past", k < cur); });
     stage.querySelectorAll(".tc__c.on").forEach((b) => b.classList.remove("on"));   // 장을 넘기면 카드는 다시 앞면으로
     for (const sl of [slides[cur], slides[cur + 1]]) if (sl && sl.classList.contains("pn") && !sl.querySelector("iframe")) phoneLoad(sl, sl.querySelector(".ph__s").dataset.u);

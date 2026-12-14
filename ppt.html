@@ -28,13 +28,17 @@
   .bg__v { position: absolute; right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 2.6); width: calc(var(--u) * 56); height: auto; }
   .bg__g { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 5.2); }
   .bg__s { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* 오른쪽 위 캐릭터: 한 손가락을 입에 대고 고개를 갸우뚱, 물음표가 둥실 */
-  .hs { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 1.4); width: calc(var(--u) * 11); height: auto; overflow: visible; pointer-events: none; }
-  .hs__b { transform-origin: 85px 155px; animation: hsTilt 3.6s ease-in-out infinite; }
-  .hs__q text { font-weight: 800; animation: hsQ 2.6s ease-in-out infinite; }
-  .hs__q text + text { animation-delay: -1.3s; }
-  @keyframes hsTilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-12deg); } }
-  @keyframes hsQ { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(-6px); opacity: .55; } }
+  /* 오른쪽 위 캐릭터: 우리 T조 캐릭터가 고개를 갸우뚱, 물음표가 둥실 (장마다 다른 캐릭터) */
+  .hs { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 1.6); width: calc(var(--u) * 10); pointer-events: none; }
+  .hs img { display: block; width: 100%; height: auto; border-radius: 22%; box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.4) rgba(120, 90, 190, .22); transform-origin: 50% 100%; animation: hsTilt 3.6s ease-in-out infinite; }
+  .hs b { position: absolute; font-weight: 800; color: var(--pink-deep); animation: hsQ 2.6s ease-in-out infinite; }
+  .hs b:nth-of-type(1) { right: calc(var(--u) * -1.6); top: calc(var(--u) * -2.4); font-size: calc(var(--u) * 3.6); }
+  .hs b:nth-of-type(2) { left: calc(var(--u) * -1.8); top: calc(var(--u) * .4); font-size: calc(var(--u) * 2.4); color: var(--lavender-deep); animation-delay: -1.3s; }
+  @keyframes hsTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+  @keyframes hsQ { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(calc(var(--u) * -.7)); opacity: .5; } }
+  /* 마을 집 창문: 불빛이 제각각 깜빡인다 */
+  .bg__v .wn { animation: wnBlink 4.2s ease-in-out infinite; filter: drop-shadow(0 0 2.5px rgba(255, 205, 90, .9)); }
+  @keyframes wnBlink { 0%, 100% { opacity: 1; } 18% { opacity: .35; } 26% { opacity: 1; } 62% { opacity: .9; } 70% { opacity: .25; } 80% { opacity: 1; } }
   /* 모든 장 공통 머리: 작은 알약 글자 → 제목 → 한 줄 설명. 본문(.bd)은 남는 자리의 세로 가운데에 놓인다 */
   .sl__h { margin-bottom: calc(var(--u) * 2.6); }
   .sl__k { display: inline-block; margin-bottom: calc(var(--u) * 1.1); padding: calc(var(--u) * .35) calc(var(--u) * 1.3); border-radius: 99px; background: var(--blush); color: var(--pink-ink); font-size: calc(var(--u) * 1.4); font-weight: 800; letter-spacing: .02em; }
@@ -236,7 +240,7 @@
   .go p { color: var(--ink-soft); }
   .go button { padding: 16px 34px; font: inherit; font-size: 1.125rem; font-weight: 800; color: #fff; background: var(--ink); border: 0; border-radius: 16px; cursor: pointer; }
   .go kbd { padding: 2px 8px; font: inherit; font-weight: 700; background: #fff; border: 1.5px solid var(--field); border-radius: 8px; }
-  @media (prefers-reduced-motion: reduce) { .hs__b, .hs__q text { animation: none; } .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hs img, .hs b, .bg__v .wn { animation: none; } .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
 </style>
 </head>
 <body class="wait">
@@ -257,14 +261,15 @@
   const [posts, tcs] = await Promise.all([get("/api/posts?limit=4"), get("/api/teamcards")]);
   // 장 공통 머리(작은 알약 글자 + 제목 + 한 줄 설명)와 본문 틀
   const hd = (s) => `<header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2>${s.lead ? `<p class="sl__l">${esc(s.lead)}</p>` : ""}</header>`;
-  // 오른쪽 위 캐릭터(미드핑 느낌의 라벤더 동글이): 손가락을 입에 대고 갸우뚱, 물음표가 남는다. 빈 자리가 있는 장(sec 로 그리는 장)마다 붙고 hush:false 로 뺄 수 있다.
-  const HUSH = `<svg class="hs" viewBox="0 0 170 175" aria-hidden="true"><g class="hs__q"><text x="124" y="40" font-size="38" fill="#e77fb0">?</text><text x="146" y="70" font-size="24" fill="#b9a6f0">?</text></g><g class="hs__b"><path d="M36 108C14 96 8 122 27 133 36 129 40 118 36 108Z" fill="#f5b6d6"/><path d="M134 108C156 96 162 122 143 133 134 129 130 118 134 108Z" fill="#f5b6d6"/><path d="M42 56 46 22Q48 14 56 19L78 40Z" fill="#c9b7f1"/><path d="M50 46 52 29 67 41Z" fill="#f9a8cd"/><path d="M128 56 124 22Q122 14 114 19L92 40Z" fill="#c9b7f1"/><path d="M120 46 118 29 103 41Z" fill="#f9a8cd"/><ellipse cx="85" cy="100" rx="52" ry="54" fill="#cdbdf3"/><ellipse cx="85" cy="120" rx="34" ry="30" fill="#e6dcfa"/><ellipse cx="62" cy="154" rx="15" ry="8" fill="#bba7ee"/><ellipse cx="108" cy="154" rx="15" ry="8" fill="#bba7ee"/><ellipse cx="66" cy="92" rx="7" ry="9" fill="#2a2433"/><circle cx="69" cy="88" r="3" fill="#fff"/><circle cx="64" cy="96" r="1.4" fill="#fff"/><ellipse cx="104" cy="90" rx="7" ry="9" fill="#2a2433"/><circle cx="107" cy="86" r="3" fill="#fff"/><circle cx="102" cy="94" r="1.4" fill="#fff"/><path d="M95 76Q104 69 113 75" stroke="#7a6aa8" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="51" cy="108" rx="8" ry="5" fill="#f9a8cd" opacity=".75"/><ellipse cx="120" cy="106" rx="8" ry="5" fill="#f9a8cd" opacity=".75"/><path d="M127 142C124 128 108 121 92 114" stroke="#bfaaf0" stroke-width="13" stroke-linecap="round" fill="none"/><rect x="80" y="98" width="9" height="19" rx="4.5" fill="#dcd0f8" transform="rotate(-8 85 108)"/><circle cx="93" cy="115" r="7" fill="#d3c4f6"/></g></svg>`;
-  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div>${s.hush === false ? "" : HUSH}</section>`;
+  // 오른쪽 위 우리 T조 캐릭터(assets/chars, 로더와 같은 10종 — 장마다 다른 아이): 갸우뚱하며 물음표가 남는다. 빈 자리가 있는 장(sec 로 그리는 장)마다 붙고 hush:false 로 뺄 수 있다.
+  let hushN = 0;
+  const HUSH = () => `<div class="hs" aria-hidden="true"><img src="/assets/chars/${String((hushN++ * 3) % 10).padStart(2, "0")}.webp" alt=""><b>?</b><b>?</b></div>`;
+  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div>${s.hush === false ? "" : HUSH()}</section>`;
   // 배경: 눈 덮인 마을(오른쪽 뒤) · 바닥에 쌓인 눈 · 내리는 눈(canvas)
   const SR = (a, p, b) => { const d = `M${a} L${p} L${b}`; return `<path d="${d}" fill="none" stroke="#dcd2fa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; };
   const house = (x, w, h, wall, roof, rh) => {
     const by = 130, ty = by - h, A = `${x - 7},${ty + 4}`, P = `${x + w / 2},${ty - rh}`, B = `${x + w + 7},${ty + 4}`, wy = ty + h * .22, wins = w > 46 ? [x + w * .16, x + w * .6] : [x + w * .34];
-    return `<rect x="${x + w * .66}" y="${ty - rh * .6}" width="9" height="20" rx="2" fill="${roof}"/><rect x="${x + w * .66 - 1}" y="${ty - rh * .6 - 3}" width="11" height="5" rx="2.5" fill="#fff"/><rect x="${x}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${wall}"/><polygon points="${A} ${P} ${B}" fill="${roof}"/>${SR(A, P, B)}${wins.map((wx) => `<rect x="${wx}" y="${wy}" width="11" height="11" rx="2.5" fill="#ffe39a"/><path d="M${wx + 5.5} ${wy}v11M${wx} ${wy + 5.5}h11" stroke="${wall}" stroke-width="1.4"/>`).join("")}<rect x="${x + w / 2 - 5}" y="${by - 17}" width="10" height="17" rx="3" fill="${roof}" opacity=".85"/>`;
+    return `<rect x="${x + w * .66}" y="${ty - rh * .6}" width="9" height="20" rx="2" fill="${roof}"/><rect x="${x + w * .66 - 1}" y="${ty - rh * .6 - 3}" width="11" height="5" rx="2.5" fill="#fff"/><rect x="${x}" y="${ty}" width="${w}" height="${h}" rx="3" fill="${wall}"/><polygon points="${A} ${P} ${B}" fill="${roof}"/>${SR(A, P, B)}${wins.map((wx) => `<rect class="wn" style="animation-delay:-${((wx * 7) % 40) / 10}s;animation-duration:${(3 + (wx % 5) * .7).toFixed(1)}s" x="${wx}" y="${wy}" width="11" height="11" rx="2.5" fill="#ffe39a"/><path d="M${wx + 5.5} ${wy}v11M${wx} ${wy + 5.5}h11" stroke="${wall}" stroke-width="1.4"/>`).join("")}<rect x="${x + w / 2 - 5}" y="${by - 17}" width="10" height="17" rx="3" fill="${roof}" opacity=".85"/>`;
   };
   const tree = (cx, k, col) => { const by = 130, tri = (w, h, y) => `<polygon points="${cx - w / 2},${y} ${cx},${y - h} ${cx + w / 2},${y}" fill="${col}"/><path d="M${cx - w / 2 + 2},${y - 1} L${cx},${y - h + 1} L${cx + w / 2 - 2},${y - 1}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; return `<rect x="${cx - 2.5}" y="${by - 8}" width="5" height="8" fill="#b89a86"/>${tri(26 * k, 22 * k, by - 6)}${tri(21 * k, 20 * k, by - 6 - 14 * k)}${tri(15 * k, 18 * k, by - 6 - 27 * k)}`; };
   const snowman = (cx) => `<circle cx="${cx}" cy="121" r="10" fill="#fff" stroke="#dcd2fa" stroke-width="1.6"/><circle cx="${cx}" cy="106" r="7.5" fill="#fff" stroke="#dcd2fa" stroke-width="1.6"/><circle cx="${cx - 2.6}" cy="104.5" r="1.1" fill="#2a2433"/><circle cx="${cx + 2.6}" cy="104.5" r="1.1" fill="#2a2433"/><polygon points="${cx},107 ${cx + 7},108.5 ${cx},110" fill="#f0a67a"/><rect x="${cx - 8}" y="111" width="16" height="3.4" rx="1.7" fill="#e77fb0"/>`;

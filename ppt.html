@@ -59,8 +59,8 @@
   .tk b { font-size: calc(var(--u) * 3.2); font-weight: 800; letter-spacing: -.01em; }
   .tk span { font-size: calc(var(--u) * 1.35); font-weight: 700; color: var(--ink-soft); }
   /* 목차(agenda): 번호가 큰 카드 여섯 장 */
-  .ag { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 1.4); }
-  .ag li { display: flex; flex-direction: column; min-height: calc(var(--u) * 25); padding: calc(var(--u) * 2.2) calc(var(--u) * 1.6) calc(var(--u) * 2); border-radius: calc(var(--u) * 2); background: var(--blush); }
+  .ag { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(var(--u) * 1.2); }
+  .ag li { display: flex; flex-direction: column; min-height: calc(var(--u) * 25); padding: calc(var(--u) * 2.2) calc(var(--u) * 1.3) calc(var(--u) * 2); border-radius: calc(var(--u) * 2); background: var(--blush); }
   .ag li:nth-child(even) { background: var(--lavender-tint); }
   .ag .ag__n { margin: 0; font-size: calc(var(--u) * 4.6); font-weight: 800; line-height: 1; color: var(--pink-deep); }
   .ag b { display: block; margin-top: auto; font-size: calc(var(--u) * 1.9); font-weight: 800; line-height: 1.3; word-break: keep-all; }
@@ -73,6 +73,17 @@
   .st__c b { display: block; font-size: calc(var(--u) * 2.1); font-weight: 800; }
   .st__c span { display: block; margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 1.4); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
   .st__r { margin: calc(var(--u) * 2.2) 0 0; font-size: calc(var(--u) * 1.9); font-weight: 700; line-height: 1.55; color: var(--ink-soft); word-break: keep-all; }
+  /* 인살롱에 바라는 점(wish): 위에 우리 앱 → 미드핑 → 인살롱 흐름, 아래에 두 가지 길 */
+  .wf { display: flex; align-items: center; gap: calc(var(--u) * 1.2); margin-top: calc(var(--u) * 2.2); }
+  .wf__n { flex: 1; padding: calc(var(--u) * 1.6) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.8); background: var(--lavender-tint); text-align: center; font-size: calc(var(--u) * 1.9); font-weight: 800; }
+  .wf__n:last-child { background: var(--pink); }
+  .wf__a { flex: none; font-size: calc(var(--u) * 2.4); font-weight: 800; color: var(--pink-deep); }
+  .wf__a.dz { color: var(--pink-ink); }
+  .wo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 2); }
+  .wo li { padding: calc(var(--u) * 2.2) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: var(--blush); }
+  .wo li:nth-child(2) { background: var(--lavender-tint); }
+  .wo b { display: block; font-size: calc(var(--u) * 2.3); font-weight: 800; line-height: 1.3; }
+  .wo span { display: block; margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 1.45); color: var(--ink-soft); line-height: 1.6; word-break: keep-all; }
   /* 고민 → 답(pair) */
   .pr { display: grid; gap: calc(var(--u) * 1.6); }
   .pr li { display: grid; grid-template-columns: 1fr calc(var(--u) * 4.4) 1fr; align-items: stretch; }
@@ -289,6 +300,7 @@
     timeline: (s) => sec(s, `<ul class="tl">${li(s.items, ([t, b, d]) => `<li><p class="tl__t">${esc(t)}</p><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul>`),
     tiles: (s) => sec(s, `<ul class="tg">${li(s.items, ([i, b, d]) => `<li><div class="tg__i">${esc(i)}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul>`),
     articles: (s) => sec(s, posts && posts.posts && posts.posts.length ? `<ul class="ar">${posts.posts.slice(0, 4).map((p) => `<li><em${p.ai ? ' class="ai"' : ""}>${esc(p.category)}${p.ai ? " · AI" : ""}</em><b>${esc(p.title)}</b></li>`).join("")}</ul>` : '<p class="none">아직 올라온 글이 없어요.</p>'),
+    wish: (s) => sec(s, `<div class="wf">${s.flow.map((t, k) => (k ? `<span class="wf__a${k === s.flow.length - 1 ? " dz" : ""}">${k === s.flow.length - 1 ? "⇢" : "→"}</span>` : "") + `<div class="wf__n">${esc(t)}</div>`).join("")}</div><ul class="wo">${li(s.opts, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
     ask: (s) => sec(s, `<div class="as"><p class="as__q">${esc(s.q)}</p><ul class="as__o">${li(s.opts, ([b, d], k) => `<li><div class="as__l">${"ABC"[k]}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul></div>${s.foot ? `<p class="ask__f">${esc(s.foot)}</p>` : ""}`, " dn"),
     // 3층 구조도(크랙 발표의 «서비스 아키텍처» 장처럼): 화면 → 서버 → 저장소, 오른쪽은 서버가 필요할 때 부르는 바깥 서비스
     // 폰 틀: 왼쪽 설명 + (탭이 둘 이상이면 화면 바꾸는 버튼) · 오른쪽 폰 안에 실제 사이트. iframe 은 그 장이 가까워지면 만든다(아래 phoneLoad).

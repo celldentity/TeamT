@@ -47,6 +47,14 @@
   .ag .ag__n { margin: 0; font-size: calc(var(--u) * 4.6); font-weight: 800; line-height: 1; color: var(--pink-deep); }
   .ag b { display: block; margin-top: auto; font-size: calc(var(--u) * 1.9); font-weight: 800; line-height: 1.3; word-break: keep-all; }
   .ag span { display: block; margin-top: calc(var(--u) * .7); font-size: calc(var(--u) * 1.25); color: var(--ink-soft); line-height: 1.5; word-break: keep-all; }
+  /* 이야기(story): 큰 한 문장 + 카드 세 장 + 이어지는 말 + 맺는 알약 */
+  .st__q { margin: 0; font-size: calc(var(--u) * 4.2); font-weight: 800; line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; }
+  .st__c { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 2.6); }
+  .st__c li { padding: calc(var(--u) * 2.2) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: var(--blush); }
+  .st__c li:nth-child(2) { background: var(--lavender-tint); }
+  .st__c b { display: block; font-size: calc(var(--u) * 2.1); font-weight: 800; }
+  .st__c span { display: block; margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 1.4); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
+  .st__r { margin: calc(var(--u) * 2.2) 0 0; font-size: calc(var(--u) * 1.9); font-weight: 700; line-height: 1.55; color: var(--ink-soft); word-break: keep-all; }
   /* 고민 → 답(pair) */
   .pr { display: grid; gap: calc(var(--u) * 1.6); }
   .pr li { display: grid; grid-template-columns: 1fr calc(var(--u) * 4.4) 1fr; align-items: stretch; }
@@ -244,6 +252,7 @@
     end: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${title(s.sub)}</p>${s.ticket ? `<p class="tk"><b>${esc(s.ticket[0])}</b><span>${esc(s.ticket[1])}</span></p>` : ""}</section>`,
     agenda: (s) => sec(s, `<ol class="ag">${li(s.items, ([b, d], k) => `<li><span class="ag__n">${k + 1}</span><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ol>`),
     team: (s) => sec(s, `<div class="tc">${tcs.cards.map((c) => `<div class="tc__w"><button type="button" class="tc__c" aria-label="${esc(c.name)} — 눌러서 회사·담당 보기"><span class="tc__v" style="background-image:url('${esc(c.img)}')"></span><span class="tc__b"><h3>${esc(c.company)}</h3>${c.team ? `<em>${esc(c.team)}</em>` : ""}<p>${esc(c.intro)}</p><span class="tc__g">${(c.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</span></span></button><p class="tc__n">${esc(c.name)}</p></div>`).join("")}</div><p class="tc__h">카드를 눌러 보세요</p>`),
+    story: (s) => sec(s, `<p class="st__q">${s.q.map(esc).join("<br>")}</p><ul class="st__c">${li(s.chips, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><p class="st__r">${esc(s.then)}</p><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
     pair: (s) => sec(s, `<ul class="pr">${li(s.rows, ([a, b]) => `<li><div class="pr__a"><em>고민</em><p>${esc(a)}</p></div><div class="pr__x" aria-hidden="true">→</div><div class="pr__b"><em>그래서</em><p>${esc(b)}</p></div></li>`)}</ul>`),
     flow: (s) => sec(s, `<ul class="fw">${li(s.steps, ([b, d], k) => `${k ? '<li class="fw__a" aria-hidden="true">→</li>' : ""}<li class="c${k % 3}"><div class="fw__n">${k + 1}</div><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul>${s.loop ? `<p class="loop">↺ ${esc(s.loop)}</p>` : ""}`),
     qcards: (s) => sec(s, `<ul class="qc">${li(s.items, ([q, a]) => `<li><div class="qc__m">?</div><p class="qc__q">${esc(q)}</p><p class="qc__a">→ ${esc(a)}</p></li>`)}</ul>`),

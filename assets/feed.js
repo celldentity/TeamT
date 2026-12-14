@@ -30,10 +30,15 @@
     document.body.style.overflow = "hidden"; document.body.appendChild(lb); lb.querySelector(".lb__x").focus();
   }
 
-  function card(p) {
-    const a = TT.who(p.author), ms = p.media || [], n = ms.length, fr = frame(ms);
-    const car = !n ? "" : `<div class="fd__car"><div class="gal fd__gal" style="--fr:${fr}" role="group" aria-label="사진·동영상 ${n}개" tabindex="0">${ms.map((x, i) => slide(x, i, fr)).join("")}</div>${n > 1
+  // 가로로 넘겨 보는 사진·동영상 띠(좌우 화살표·점·«1 / n»). 피드 목록 카드와 글 보기(피드 글)가 같이 쓴다. bind() 가 넘기기·표시를 맡는다.
+  const carousel = (ms) => {
+    const n = ms.length, fr = frame(ms);
+    return !n ? "" : `<div class="fd__car"><div class="gal gal--feed fd__gal" style="--fr:${fr}" role="group" aria-label="사진·동영상 ${n}개" tabindex="0">${ms.map((x, i) => slide(x, i, fr)).join("")}</div>${n > 1
       ? `<span class="fd__n" aria-live="polite">1 / ${n}</span><button class="fd__nav fd__nav--p" type="button" data-nav="-1" aria-label="이전">‹</button><button class="fd__nav fd__nav--n" type="button" data-nav="1" aria-label="다음">›</button><div class="fd__dots" aria-hidden="true">${ms.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>`;
+  };
+
+  function card(p) {
+    const a = TT.who(p.author), car = carousel(p.media || []);
     const bar = p.pending ? '<span class="fd__saving">저장 중…</span>'
       : `<button class="fd__act fd__like${p.liked ? " is-on" : ""}" type="button" aria-pressed="${!!p.liked}" aria-label="좋아요">${TT.heart}<span>${p.likes}</span></button><a class="fd__act" href="/article?id=${p.id}" aria-label="댓글 ${p.comments}개">${TT.bubble}<span>${p.comments}</span></a>`;
     return `<li class="fd" data-id="${p.id}"><div class="fd__top"><span class="by__av">${TT.avatar(a)}</span><div><p class="by__name">${TT.esc(a.nickname)}</p><p class="by__time">${TT.when(p.createdAt)}${p.updatedAt ? " · 수정됨" : ""}</p></div></div>${car}${p.body ? `<p class="fd__txt">${TT.esc(p.body)}</p>` : ""}<div class="fd__bar">${bar}</div></li>`;
@@ -84,5 +89,5 @@
     });
   }
 
-  window.TT.feed = { card, clamp, bind, frame, slide, zoom };
+  window.TT.feed = { card, carousel, clamp, bind, frame, slide, zoom };
 })();

@@ -898,7 +898,7 @@ button.gal__it--v { cursor: zoom-in; }
 .fd { padding: 14px 14px 4px; background: #fff; border: 1.5px solid var(--pink); border-radius: 20px; }
 .fd__top { display: flex; align-items: center; gap: 10px; }
 .fd__car { position: relative; margin-top: 12px; }
-.fd .gal { margin-top: 0; }
+.fd .gal, .fd__car .gal { margin-top: 0; }
 .fd .gal__it { aspect-ratio: var(--fr, 1); }   /* --fr: 첫 사진·동영상의 비율(assets/feed.js) */
 .gal--feed .gal__it { aspect-ratio: var(--fr, 4 / 3); }
 .gal--feed .gal__it img { object-fit: cover; }

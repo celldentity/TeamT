@@ -575,6 +575,8 @@ button.gal__it--v { cursor: zoom-in; }
 /* AI 도우미 창(assets/ai.js) — 상단바 ✦ 버튼으로 연다. 상단바와 하단바 사이에 뜨는 카드 */
 .top__out[hidden] { display: none; }
 .top__ppt { background: var(--lavender-tint); border-radius: 12px; width: 40px; height: 40px; margin-right: 6px; }
+.top__ppt { position: relative; }
+.top__ppt.has-new::after { content: ""; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--pink-ink); box-shadow: 0 0 0 2px var(--lavender-tint); }
 .top__ppt:hover { background: var(--lavender); }
 .top__ai { background: var(--pink); border-radius: 12px; width: 40px; height: 40px; margin-right: 4px; transition: box-shadow .2s, transform .1s; }
 .top__ai:hover { background: var(--pink); filter: brightness(.97); }

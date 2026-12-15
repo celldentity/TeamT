@@ -5,6 +5,7 @@
 //   forgot : 가입 이메일로 인증번호 6자리 보내기 {email} / resetcode : 번호 + 새 비밀번호 {email, code, password}
 const L = require("./_lib");
 const R = require("./_reset");
+const T = require("./_ticket");
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DUMMY = "s1$AAAAAAAAAAAAAAAAAAAAAA==$" + Buffer.alloc(64).toString("base64"); // 없는 이메일도 같은 시간이 걸리게
@@ -22,10 +23,12 @@ async function signup(req, res, { email, password, nickname, code }) {
   const conn = await L.db().getConnection();
   try {
     await conn.beginTransaction();
-    const [inv] = await conn.query("SELECT id, created_by FROM invites WHERE code = ? AND used_by IS NULL AND revoked = 0 AND expires_at > NOW() FOR UPDATE", [code]);
-    if (!inv[0]) { await conn.rollback(); return { status: 403, error: "사용할 수 없는 초대장이에요. 이미 쓰였거나 기한이 지났을 수 있어요." }; }
-    const [r] = await conn.query("INSERT INTO users (email, pw_hash, nickname, invited_by) VALUES (?, ?, ?, ?)", [email, pwHash, nickname, inv[0].created_by]);
-    await conn.query("UPDATE invites SET used_by = ?, used_at = NOW() WHERE id = ?", [r.insertId, inv[0].id]);
+    // 발표용 기간 한정 티켓(api/_ticket.js)은 여러 명이 쓸 수 있어 초대장 표를 거치지 않는다
+    const ticket = T.valid(code);
+    const [inv] = ticket ? [[]] : await conn.query("SELECT id, created_by FROM invites WHERE code = ? AND used_by IS NULL AND revoked = 0 AND expires_at > NOW() FOR UPDATE", [code]);
+    if (!ticket && !inv[0]) { await conn.rollback(); return { status: 403, error: "사용할 수 없는 초대장이에요. 이미 쓰였거나 기한이 지났을 수 있어요." }; }
+    const [r] = await conn.query("INSERT INTO users (email, pw_hash, nickname, invited_by) VALUES (?, ?, ?, ?)", [email, pwHash, nickname, ticket ? null : inv[0].created_by]);
+    if (!ticket) await conn.query("UPDATE invites SET used_by = ?, used_at = NOW() WHERE id = ?", [r.insertId, inv[0].id]);
     await conn.commit();
     L.setSession(req, res, r.insertId);
     return { user: { id: r.insertId, email, nickname, bio: "", photoUrl: null }, created: true };

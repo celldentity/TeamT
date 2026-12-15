@@ -73,6 +73,27 @@
   .st__c b { display: block; font-size: calc(var(--u) * 2.1); font-weight: 800; }
   .st__c span { display: block; margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 1.4); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
   .st__r { margin: calc(var(--u) * 2.2) 0 0; font-size: calc(var(--u) * 1.9); font-weight: 700; line-height: 1.55; color: var(--ink-soft); word-break: keep-all; }
+  /* PWA 설명(pwa): 왼쪽 «뭐예요», 오른쪽 «설치하는 법» 세 칸 */
+  .pw { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1.4); }
+  .pw__w { display: grid; gap: calc(var(--u) * 1); align-content: start; }
+  .pw__w li, .pw__h li { padding: calc(var(--u) * 1.2) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 1.8); background: var(--blush); }
+  .pw__w li:nth-child(2) { background: var(--lavender-tint); }
+  .pw__h { display: grid; gap: calc(var(--u) * 1); align-content: start; }
+  .pw__h li { display: flex; align-items: center; gap: calc(var(--u) * 1.6); background: var(--lavender-tint); }
+  .pw__h li:nth-child(2) { background: var(--blush); }
+  .pw__w b, .pw__h b { display: block; font-size: calc(var(--u) * 1.8); font-weight: 800; line-height: 1.3; }
+  .pw__w span, .pw__h span { display: block; margin-top: calc(var(--u) * .3); font-size: calc(var(--u) * 1.25); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
+  .pw__n { flex: none; display: grid; place-items: center; width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; background: #fff; color: var(--pink-ink); font-size: calc(var(--u) * 1.7); font-weight: 800; }
+  /* 가입 QR(끝 장): 흰 카드 안에 QR, 아래에 날짜 */
+  .cover__q { position: absolute; z-index: 1; right: calc(var(--u) * 9); top: 50%; display: grid; justify-items: center; gap: calc(var(--u) * 1); width: calc(var(--u) * 27); padding: calc(var(--u) * 1.8); transform: translateY(-50%); border-radius: calc(var(--u) * 2.4); background: #fff; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgb(231 127 176 / .35); }
+  .cover__q svg { display: block; width: 100%; height: auto; }
+  .cover__q span { font-size: calc(var(--u) * 1.5); font-weight: 800; color: var(--ink); }
+  .cover__q--s { width: calc(var(--u) * 17); padding: calc(var(--u) * 1.2); }
+  .cover__q--s span { font-size: calc(var(--u) * 1.2); }
+  .qa { position: relative; z-index: 1; display: grid; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 2.4); max-width: 54%; }
+  .qa li { padding: calc(var(--u) * 1.1) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.6); background: #fff; font-size: calc(var(--u) * 1.7); font-weight: 700; box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.2) rgb(185 166 240 / .22); }
+  .qa li::before { content: "Q."; margin-right: calc(var(--u) * .8); color: var(--pink-ink); font-weight: 800; }
+  .qf { position: relative; z-index: 1; margin: calc(var(--u) * 2) 0 0; font-size: calc(var(--u) * 1.6); font-weight: 700; color: var(--ink-soft); max-width: 54%; }
   /* 인살롱에 바라는 점(wish): 위에 우리 앱 → 미드핑 → 인살롱 흐름, 아래에 두 가지 길 */
   .wf { display: flex; align-items: center; gap: calc(var(--u) * 1.2); margin-top: calc(var(--u) * 2.2); }
   .wf__n { flex: 1; padding: calc(var(--u) * 1.6) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1.8); background: var(--lavender-tint); text-align: center; font-size: calc(var(--u) * 1.9); font-weight: 800; }
@@ -273,6 +294,8 @@
   // 장 공통 머리(작은 알약 글자 + 제목 + 한 줄 설명)와 본문 틀
   const hd = (s) => `<header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2>${s.lead ? `<p class="sl__l">${esc(s.lead)}</p>` : ""}</header>`;
   // 오른쪽 위 우리 T조 캐릭터(assets/chars, 로더와 같은 10종 — 장마다 다른 아이): 갸우뚱하며 물음표가 남는다. 빈 자리가 있는 장(sec 로 그리는 장)마다 붙고 hush:false 로 뺄 수 있다.
+  // 가입 티켓 QR 카드: deck.js 의 DECK_QR(SVG 경로)을 흰 카드에 그린다. 위쪽 여백(quiet zone) 2칸 포함.
+  const qrCard = (small) => { const q = window.DECK_QR; return q ? `<div class="cover__q${small ? " cover__q--s" : ""}"><svg viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" role="img" aria-label="가입 QR"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#171719"/></svg><span>12월 22일까지 · 가입 QR</span></div>` : ""; };
   let hushN = 0;
   const HUSH = () => `<div class="hs" aria-hidden="true"><img src="/assets/chars/${String((hushN++ * 3) % 10).padStart(2, "0")}.webp" alt=""><b>?</b><b>?</b></div>`;
   const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div>${s.hush === false ? "" : HUSH()}</section>`;
@@ -290,7 +313,8 @@
   const TB = (name, rows, cls = "") => `<div class="tb ${cls}" data-t="${name}"><h4>${name}</h4><ul>${li(rows, ([f, tag]) => `<li data-f="${name}.${f}"${tag === "PK" || tag === "FK" ? " data-r" : ""}${name === "users" && f === "pw_hash" ? " data-open" : ""}${tag === "해시" ? ' class="hash"' : ""}><span>${f}</span>${tag ? `<em>${tag}</em>` : ""}</li>`)}</ul></div>`;
   const draw = {
     cover: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${esc(s.sub)}</p><p class="cover__f">${esc(s.foot)}</p></section>`,
-    end: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${title(s.sub)}</p>${s.ticket ? `<p class="tk"><b>${esc(s.ticket[0])}</b><span>${esc(s.ticket[1])}</span></p>` : ""}</section>`,
+    pwa: (s) => sec(s, `<div class="pw"><ul class="pw__w">${li(s.what, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><ul class="pw__h">${li(s.how, ([b, d], k) => `<li><div class="pw__n">${k + 1}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul></div><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
+    end: (s) => `<section class="sl cover">${s.qr ? qrCard(s.qr === "작은") : '<img class="cover__m" src="/assets/icons/icon-v3-512.png" alt="">'}<h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${title(s.sub)}</p>${s.qna ? `<ul class="qa">${li(s.qna, (q) => `<li>${esc(q)}</li>`)}</ul><p class="qf">${esc(s.foot)}</p>` : ""}${s.ticket ? `<p class="tk"><b>${esc(s.ticket[0])}</b><span>${esc(s.ticket[1])}</span></p>` : ""}</section>`,
     agenda: (s) => sec(s, `<ol class="ag">${li(s.items, ([b, d], k) => `<li><span class="ag__n">${k + 1}</span><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ol>`),
     team: (s) => sec(s, `<div class="tc">${tcs.cards.map((c) => `<div class="tc__w"><button type="button" class="tc__c" aria-label="${esc(c.name)} — 눌러서 회사·담당 보기"><span class="tc__v" style="background-image:url('${esc(c.img)}')"></span><span class="tc__b"><h3>${esc(c.company)}</h3>${c.team ? `<em>${esc(c.team)}</em>` : ""}<p>${esc(c.intro)}</p><span class="tc__g">${(c.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</span></span></button><p class="tc__n">${esc(c.name)}</p></div>`).join("")}</div><p class="tc__h">카드를 눌러 보세요</p>`),
     story: (s) => sec(s, `<p class="st__q">${s.q.map(esc).join("<br>")}</p><ul class="st__c">${li(s.chips, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><p class="st__r">${esc(s.then)}</p><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
@@ -323,12 +347,12 @@
       ${TB("push_subs", [["id", "PK"], ["user_id", "FK"], ["endpoint_hash", ""]])}
       ${TB("points", [["id", "PK"], ["user_id", "FK"], ["post_id", "FK"], ["pts", ""]])}
       ${TB("likes", [["target_type", ""], ["target_id", "FK"], ["user_id", "FK"]])}
-      <div class="hk" data-open><h4>pw_hash 는 이렇게</h4><code>s1$••••$••••••</code><p>무작위 소금을 섞어 scrypt 로 해시한 값만 저장해요. 원문은 어디에도 없어요.</p></div>
+      <div class="hk" data-open><h4>pw_hash 는 이렇게</h4><code>s1$••••$••••••</code><p>비밀번호는 되돌릴 수 없게 섞은 값만 저장해요. 원문은 어디에도 없어요.</p></div>
     </div>
     <div class="hm" role="dialog" aria-modal="true" aria-label="해시 설명"><div class="hm__c"><button class="hm__x" type="button" aria-label="닫기">×</button>
       <h3>해시(hash)가 뭐예요?</h3>
-      <div class="hm__f"><div class="hm__b"><b>비밀번호</b><span>내가 입력한 글자</span></div><span class="hm__a" aria-hidden="true">→</span><div class="hm__b"><b>소금 + scrypt</b><span>한 방향으로 뒤섞기</span></div><span class="hm__a" aria-hidden="true">→</span><div class="hm__b"><b>해시값</b><code>s1$••••$••••••</code></div></div>
-      <ul class="hm__p"><li>비밀번호를 무작위 소금과 함께 한 방향으로만 뒤섞은 값이에요. 뒤섞은 값에서 원래 글자로 되돌리는 복호화는 불가능해요.</li><li>로그인할 때는 입력한 비밀번호를 같은 방식으로 뒤섞어, 저장된 값과 같은지만 비교해요.</li><li>그래서 운영자도 비밀번호를 알 수 없고, 데이터가 새어도 원문은 나오지 않아요.</li></ul>
+      <div class="hm__f"><div class="hm__b"><b>비밀번호</b><span>내가 입력한 글자</span></div><span class="hm__a" aria-hidden="true">→</span><div class="hm__b"><b>섞는 계산</b><span>되돌릴 수 없게 갈아 섞기</span></div><span class="hm__a" aria-hidden="true">→</span><div class="hm__b"><b>저장되는 값</b><code>s1$••••$••••••</code></div></div>
+      <ul class="hm__p"><li>비밀번호를 그대로 두지 않고, 되돌릴 수 없게 갈아 섞은 값만 저장해요. 달걀을 스크램블로 만들면 생달걀로 못 돌리는 것과 같아요 (복호화 불가).</li><li>섞을 때 사람마다 다른 임의의 글자를 같이 넣어서, 같은 비밀번호여도 저장된 값은 사람마다 달라요.</li><li>로그인할 땐 입력한 비밀번호를 똑같이 섞어 저장된 값과 같은지만 비교해요. 그래서 운영자도 비밀번호를 몰라요.</li></ul>
       <p class="hm__n">잊어버리면 찾아 드릴 수 없어요 — «비밀번호를 잊었어요»로 이메일 인증번호를 받아 새로 정해요</p>
     </div></div>`, " dn"),
   };

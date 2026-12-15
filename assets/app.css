@@ -772,25 +772,25 @@ button.gal__it--v { cursor: zoom-in; }
 .pt__how b { color: var(--ink); }
 .pt__how em { font-style: normal; font-weight: 800; color: var(--pink-ink); }
 
-/* 낙엽 배경 — 앱 뒤쪽에 낙엽 몇 장이 아주 천천히 흩날린다(assets/shell.js 가 .app 맨 앞에 넣는다).
-   가볍게: 여섯 장뿐, transform·opacity 만 움직여서 GPU 가 처리하고(JS 반복 없음), 레이어는 contain 으로 가두고, 탭이 가려지면 멈춘다. 움직임 줄이기 설정이면 아예 없앤다. */
+/* 눈 배경 — 발표(/ppt)처럼 연한 라벤더 겨울 하늘 위로 눈송이가 천천히 내린다(assets/shell.js 가 .app 맨 앞에 넣는다).
+   하늘(그라데이션)은 화면에 고정된 이 층이 그린다. 가볍게: 열네 송이뿐, transform·opacity 만 움직여서 GPU 가 처리하고(JS 반복 없음), 레이어는 contain 으로 가두고, 탭이 가려지면 멈춘다. 움직임 줄이기 설정이면 아예 없앤다. */
 .app { isolation: isolate; }
-.leaves { position: fixed; z-index: -1; top: 0; bottom: 0; left: 50%; width: min(100vw, var(--app-w)); overflow: hidden; pointer-events: none; transform: translateX(-50%); contain: strict; }
-.lf { position: absolute; top: -40px; left: var(--x); width: var(--s); height: var(--s); opacity: 0; background-position: center; background-repeat: no-repeat; background-size: contain; will-change: transform, opacity; animation: lf-fall var(--d) linear var(--dl) infinite; }
-.lf--0 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C6 5.5 4 11.5 7 18.5c1.4 2.3 3 3.6 5 4 2-.4 3.6-1.7 5-4 3-7 1-13-5-17z' fill='%23e0a15f'/%3E%3Cpath d='M12 4v18M12 11l-3-2.5M12 14.5l3.2-2.7' stroke='%23b8743c' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
-.lf--1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c3 3.2 7 4 8.5 9.5-3.200-.2-5.500 1-6.500 3.200L12.800 22h-1.600L10 14.700c-1-2.200-3.300-3.400-6.500-3.200C5 6 9 5.200 12 2z' fill='%23d98a6a'/%3E%3Cpath d='M12 5v17M12 12l-3.500-2M12 15l3.500-2' stroke='%23a8573a' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
-.lf--2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c5.500 4 7 10 3.800 16.500-1 2-2.400 3.200-3.800 3.500-1.400-.3-2.800-1.500-3.800-3.500C5 12 6.500 6 12 2z' fill='%23cfb06a'/%3E%3Cpath d='M12 5v17M12 10l-2.500-2M12 14l2.700-2.200' stroke='%23977a3a' stroke-width='.9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
-@keyframes lf-fall {
-  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--r)); }
-  8%   { opacity: var(--o); }
-  25%  { transform: translate3d(var(--sx), 27vh, 0) rotate(calc(var(--r) + 70deg)); }
-  50%  { transform: translate3d(calc(var(--sx) * -.6), 56vh, 0) rotate(calc(var(--r) + 150deg)); }
-  75%  { transform: translate3d(calc(var(--sx) * .8), 84vh, 0) rotate(calc(var(--r) + 230deg)); }
-  92%  { opacity: var(--o); }
-  100% { opacity: 0; transform: translate3d(calc(var(--sx) * -.2), calc(100vh + 60px), 0) rotate(calc(var(--r) + 300deg)); }
+.snow { position: fixed; z-index: -1; top: 0; bottom: 0; left: 50%; width: min(100vw, var(--app-w)); overflow: hidden; pointer-events: none; transform: translateX(-50%); contain: strict; background: linear-gradient(180deg, var(--lavender-tint) 0%, var(--hover) 42%, var(--paper) 100%); }
+.sf { position: absolute; top: -30px; left: var(--x); width: var(--s); height: var(--s); opacity: 0; background-position: center; background-repeat: no-repeat; background-size: contain; will-change: transform, opacity; animation: sf-fall var(--d) linear var(--dl) infinite; }
+.sf--0 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='%23fff' stroke='%23b9a6f0' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.sf--1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10' stroke='%23b9a6f0' stroke-width='1.8' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23fff' stroke='%23b9a6f0' stroke-width='1.4'/%3E%3C/svg%3E"); }
+.sf--2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6.5' fill='%23fff' stroke='%23b9a6f0' stroke-width='1.6'/%3E%3C/svg%3E"); }
+@keyframes sf-fall {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0); }
+  6%   { opacity: var(--o); }
+  25%  { transform: translate3d(var(--sx), 26vh, 0); }
+  50%  { transform: translate3d(calc(var(--sx) * -.7), 54vh, 0); }
+  75%  { transform: translate3d(calc(var(--sx) * .8), 80vh, 0); }
+  94%  { opacity: var(--o); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sx) * -.3), calc(100vh + 40px), 0); }
 }
-.leaves--off .lf { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .leaves { display: none; } }
+.snow--off .sf { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 
 /* 마이페이지 «바로가기» 카드(회의록·발표·로그아웃) — 둥근 카드, 아이콘 원, 오른쪽 위에 새 소식 개수. 하단 «마이페이지» 탭에도 같은 숫자의 합계가 붙는다. */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }

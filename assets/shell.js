@@ -17,14 +17,14 @@
   document.body.insertAdjacentHTML("afterbegin",
     `<div class="gl" id="gl" role="status" aria-label="불러오는 중"><div class="gl__m"><div class="gl__bob"><div class="gl__card">${CHARS.map((c) => `<img src="${c}" alt="" width="96" height="96">`).join("")}</div></div><i class="gl__sh"></i></div>` +
     `<p class="gl__t">불러오는 중<span class="gl__d" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span></p></div>`);
-  // ── 낙엽 배경(2026-11-19 요청): 앱 뒤쪽에 낙엽 여섯 장이 아주 천천히 흩날린다. 스타일·움직임은 app.css 의 .leaves/.lf(CSS 애니메이션만, JS 반복 없음).
-  // 값은 고정표(무작위 없음 → 페이지마다 같은 그림): x=가로 위치(%) s=크기 o=진하기 d=한 바퀴 걸리는 초 dl=시작 시차(음수 = 이미 떨어지는 중) sx=좌우 흔들림 r=처음 기울기
+  // ── 눈 배경(2026-12-15 요청, 발표 /ppt 처럼): 앱 뒤쪽 연한 라벤더 하늘에 눈송이 열네 송이가 천천히 내린다(2026-11-19 의 낙엽을 바꿈). 스타일·움직임은 app.css 의 .snow/.sf(CSS 애니메이션만, JS 반복 없음).
+  // 값은 고정표(무작위 없음 → 페이지마다 같은 그림): x=가로 위치(%) s=크기 o=진하기 d=한 바퀴 걸리는 초 dl=시작 시차(음수 = 이미 내리는 중) sx=좌우 흔들림 k=모양(0 동글 1 결정 2 작은 동글)
   const app = document.querySelector(".app");
   if (app && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const LEAVES = [[8, 22, .5, 34, -6, 38, -20, 0], [24, 28, .42, 42, -27, -46, 40, 1], [42, 18, .55, 30, -14, 30, 110, 2], [61, 26, .45, 38, -2, -36, -70, 0], [78, 20, .52, 46, -33, 44, 10, 1], [92, 24, .4, 36, -19, -30, 150, 2]];
-    app.insertAdjacentHTML("afterbegin", `<div class="leaves" aria-hidden="true">${LEAVES.map(([x, s, o, d, dl, sx, r, k]) => `<i class="lf lf--${k}" style="--x:${x}%;--s:${s}px;--o:${o};--d:${d}s;--dl:${dl}s;--sx:${sx}px;--r:${r}deg"></i>`).join("")}</div>`);
-    const lv = app.querySelector(".leaves");
-    document.addEventListener("visibilitychange", () => lv.classList.toggle("leaves--off", document.hidden));   // 탭이 가려지면 멈춘다(배터리)
+    const FLAKES = [[6, 10, .9, 16, -3, 26, 0], [14, 14, .85, 22, -12, -30, 1], [22, 8, .9, 14, -8, 20, 2], [31, 12, .85, 19, -1, -24, 0], [40, 16, .8, 24, -17, 34, 1], [48, 9, .9, 15, -10, -18, 2], [56, 11, .85, 18, -5, 28, 0], [64, 15, .8, 23, -20, -32, 1], [72, 8, .9, 13, -7, 18, 2], [80, 13, .85, 20, -14, -26, 0], [88, 10, .9, 17, -2, 22, 2], [95, 14, .8, 25, -9, -28, 1], [36, 7, .9, 12, -11, 16, 2], [68, 10, .85, 16, -15, -20, 0]];
+    app.insertAdjacentHTML("afterbegin", `<div class="snow" aria-hidden="true">${FLAKES.map(([x, s, o, d, dl, sx, k]) => `<i class="sf sf--${k}" style="--x:${x}%;--s:${s}px;--o:${o};--d:${d}s;--dl:${dl}s;--sx:${sx}px"></i>`).join("")}</div>`);
+    const sn = app.querySelector(".snow");
+    document.addEventListener("visibilitychange", () => sn.classList.toggle("snow--off", document.hidden));   // 탭이 가려지면 멈춘다(배터리)
   }
   const glEl = document.getElementById("gl");
   const gl = {

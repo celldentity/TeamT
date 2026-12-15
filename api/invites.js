@@ -5,6 +5,7 @@
 //   DELETE /api/invites?id=<번호>     아직 안 쓴 내 초대장 취소
 const crypto = require("crypto");
 const L = require("./_lib");
+const T = require("./_ticket");
 
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // 헷갈리는 0 O 1 I L 제외
 const newCode = () => Array.from(crypto.randomBytes(12), (b) => ALPHA[b % ALPHA.length]).join("");
@@ -14,6 +15,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET" && req.query.check !== undefined) {
       const code = L.normCode(req.query.check);
+      if (T.valid(code)) return L.json(res, 200, { valid: true, inviter: "" }); // 발표용 기간 한정 티켓
       const [rows] = await L.db().query("SELECT i.id, u.nickname AS inviter FROM invites i LEFT JOIN users u ON u.id = i.created_by WHERE i.code = ? AND i.used_by IS NULL AND i.revoked = 0 AND i.expires_at > NOW()", [code]);
       return L.json(res, 200, rows[0] ? { valid: true, inviter: rows[0].inviter } : { valid: false });
     }

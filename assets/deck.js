@@ -10,7 +10,9 @@
 // 운영자에게 마이페이지 «발표 자료가 바뀌었어요» 알림을 띄우고 싶을 때만 이 판 번호를 1 올린다(발표 내용이 실제로 달라졌을 때). 오타·문구 다듬기·이름 바꾸기는 올리지 않는다 — 그런 수정마다 알림이 뜨던 문제(2026-11-20)로 이렇게 바꿨다.
 // 10분 발표 기준(2026-12-13 구성): 표지·목차 0:30 · T조·팀원 1:00 · 왜 1:00 · 어떻게 2:00 · 직접 보기 2:00 · 앞으로의 고민 1:30 · 기술 1:00 · 엔딩 1:00. 장당 약 40초.
 // 이 판 번호가 올라가면 «발표 자료가 바뀌었어요» 알림이 뜨는데, 운영자(관리자) 한 사람에게만 뜬다(다른 발표자에게는 안 뜸).
-window.DECK_REV = 9;
+window.DECK_REV = 10;
+// 발표용 가입 티켓 QR(33x33 모듈의 SVG 경로) — scripts/make_ticket.js 로 만든 링크, 한국 날짜 2026-12-22 끝까지만 가입이 열린다. 새로 만들면 이 값과 ppt.html·deck.js 의 날짜 문구를 같이 바꾼다.
+window.DECK_QR = {"n": 33, "d": "M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM14 0h2v1h-2zM18 0h1v1h-1zM21 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h3v1h-3zM16 1h2v1h-2zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h7v1h-7zM17 2h5v1h-5zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM19 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM11 4h1v1h-1zM14 4h2v1h-2zM17 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h3v1h-3zM16 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h2v1h-2zM18 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM6 8h3v1h-3zM10 8h2v1h-2zM15 8h1v1h-1zM17 8h1v1h-1zM22 8h2v1h-2zM25 8h1v1h-1zM31 8h2v1h-2zM5 9h1v1h-1zM7 9h3v1h-3zM14 9h3v1h-3zM18 9h3v1h-3zM22 9h2v1h-2zM28 9h4v1h-4zM0 10h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM30 10h1v1h-1zM0 11h4v1h-4zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM25 11h1v1h-1zM27 11h4v1h-4zM32 11h1v1h-1zM1 12h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM17 12h2v1h-2zM20 12h2v1h-2zM23 12h1v1h-1zM26 12h1v1h-1zM1 13h1v1h-1zM3 13h3v1h-3zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h4v1h-4zM21 13h1v1h-1zM25 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM0 14h5v1h-5zM6 14h1v1h-1zM10 14h3v1h-3zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM29 14h1v1h-1zM31 14h1v1h-1zM0 15h3v1h-3zM5 15h1v1h-1zM7 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM22 15h4v1h-4zM27 15h4v1h-4zM32 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h5v1h-5zM18 16h2v1h-2zM22 16h1v1h-1zM24 16h2v1h-2zM27 16h2v1h-2zM32 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h2v1h-2zM16 17h6v1h-6zM23 17h1v1h-1zM25 17h2v1h-2zM29 17h2v1h-2zM32 17h1v1h-1zM1 18h2v1h-2zM4 18h3v1h-3zM9 18h2v1h-2zM15 18h2v1h-2zM18 18h2v1h-2zM21 18h1v1h-1zM23 18h1v1h-1zM26 18h2v1h-2zM29 18h2v1h-2zM32 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM17 19h4v1h-4zM22 19h1v1h-1zM24 19h1v1h-1zM28 19h4v1h-4zM5 20h2v1h-2zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h3v1h-3zM25 20h1v1h-1zM27 20h3v1h-3zM32 20h1v1h-1zM0 21h1v1h-1zM4 21h2v1h-2zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h2v1h-2zM15 21h4v1h-4zM26 21h3v1h-3zM30 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h7v1h-7zM14 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM22 23h2v1h-2zM27 23h1v1h-1zM29 23h4v1h-4zM0 24h3v1h-3zM4 24h3v1h-3zM9 24h4v1h-4zM14 24h1v1h-1zM19 24h2v1h-2zM22 24h1v1h-1zM24 24h6v1h-6zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h2v1h-2zM14 25h1v1h-1zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM12 26h2v1h-2zM15 26h4v1h-4zM20 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM15 27h1v1h-1zM17 27h4v1h-4zM22 27h3v1h-3zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM10 28h3v1h-3zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h3v1h-3zM24 28h6v1h-6zM31 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h4v1h-4zM15 29h1v1h-1zM17 29h2v1h-2zM20 29h2v1h-2zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM13 30h3v1h-3zM19 30h1v1h-1zM25 30h1v1h-1zM27 30h2v1h-2zM31 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h6v1h-6zM15 31h2v1h-2zM24 31h1v1h-1zM27 31h4v1h-4zM0 32h7v1h-7zM11 32h1v1h-1zM14 32h1v1h-1zM16 32h3v1h-3zM22 32h4v1h-4zM27 32h1v1h-1zM31 32h1v1h-1z"};
 window.DECK = [
   { t: "cover", title: "HR T|니핑 프로젝트", sub: "HR 고민, 티 내도 괜찮아요", foot: "원티드 HR 미드필더 8기 · T조" },
   { t: "agenda", title: "오늘 이야기", items: [
@@ -18,9 +20,9 @@ window.DECK = [
     ["이렇게 만들었어요", "대화가 일어나게 만든 장치"],
     ["직접 보여 드릴게요", "실제 화면을 눌러 봐요"],
     ["앞으로의 고민", "같이 정하고 싶어요"],
-    ["기술은 살짝", "화면·서버·저장소 세 층"],
+    ["기술은 살짝", "세 층 구조 · 앱처럼 설치(PWA)"],
     ["인살롱에 바라는 점", "팀 앱이 이어지는 통로"],
-    ["여러분도 들어오세요", "발표 한정 가입 티켓"],
+    ["여러분도 들어오세요", "7일 가입 QR · Q&A"],
   ] },
   { t: "team", k: "우리는 T조예요", title: "함께 만든 사람들", lead: "원티드 HR 미드필더 8기 · T조 — 같은 기수에서 한 조로 만난 다섯 명이에요" },
   { t: "story", k: "01 · 왜 만들었나요", title: "우리의 진짜 고민", q: ["다들 현생이 너무 바빠서,", "제대로 대화할 시간이 없었어요"], chips: [
@@ -73,11 +75,20 @@ window.DECK = [
     ["모임 회비와 연결", "모인 포인트를 모임의 작은 즐거움으로 돌려줘요"],
   ], foot: "지금은 점수만 쌓여요 — 쓸 곳을 같이 정하고 싶어요" },
   { t: "arch", k: "05 · 기술은 살짝", title: "세 층으로 지었어요" },
+  { t: "pwa", k: "05 · 기술은 살짝", title: "앱 스토어 없이 설치돼요", lead: "우리 서비스는 PWA(웹 앱) 방식이에요 — 웹사이트인데 폰에 설치하면 앱처럼 쓸 수 있어요", what: [
+    ["홈 화면에 아이콘이 생겨요", "주소창 없이 앱처럼 꽉 찬 화면으로 열려요"],
+    ["알림과 아이콘 숫자가 와요", "질문이 오거나 댓글이 달리면 폰 알림, 안 읽은 수는 아이콘 위 숫자로"],
+    ["업데이트는 자동이에요", "접속하면 늘 최신 버전이라 다시 설치할 일이 없어요"],
+  ], how: [
+    ["안드로이드", "크롬으로 열고 마이페이지 «홈 화면에 추가» 카드의 설치 버튼을 누르면 끝이에요"],
+    ["아이폰", "사파리로 열고 공유 버튼 → «홈 화면에 추가». 알림은 이렇게 설치한 앱에서만 와요"],
+    ["카카오톡에서 열었다면", "카톡 안에서는 설치가 안 돼요. «Safari/Chrome로 열기»를 먼저 눌러 주세요"],
+  ], foot: "만든 방법: 설치 정보 파일(manifest) + 알림 담당 프로그램(서비스 워커)" },
   { t: "erd", k: "05 · 기술은 살짝", title: "표는 이렇게 이어져 있어요", lead: "표끼리는 번호(id)로 이어져요 — PK·FK 에 마우스를 올려 보고, pw_hash 를 눌러 보세요" },
   { t: "wish", k: "06 · 인살롱에 바라는 점", title: "가장 바라는 한 가지", lead: "미드핑이 쌓인 글을 정리해도, 지금은 사람이 옮겨 담아야 해요 — 그 길이 자동으로 이어졌으면 해요", flow: ["우리 앱에 쌓인 글·댓글", "미드핑이 분석·요약", "인살롱"], opts: [
     ["AI 전용 팀 프로필", "미드핑 같은 AI가 팀 이름으로 직접 올릴 수 있는 전용 프로필이 있으면, 요약이 사람 손을 거치지 않고 올라가요"],
     ["검증된 팀에만 열어 주는 통로", "인살롱이 확인한 팀의 앱·프로그램만, 인살롱이 따로 만들어 허용한 SQL(또는 API)로 바로 보낼 수 있어요. 허용된 형식만 받으니 안전해요"],
   ], foot: "팀마다 만든 서비스의 이야기가, 인살롱으로 자동으로 모이는 길이 생기면 좋겠어요" },
-  { t: "end", title: "여러분도 들어오세요", sub: "초대받은 사람만 들어올 수 있는 곳이에요", ticket: ["tnieping.com", "오늘 발표 한정 가입 티켓 · QR 로 들어오세요"] },
-  { t: "end", title: "고맙습니다", sub: "HR T|니핑 프로젝트 · 원티드 HR 미드필더 8기 T조" },
+  { t: "end", title: "여러분도 들어오세요", sub: "초대받은 사람만 들어올 수 있는 곳 — 오늘 발표를 들으신 분께 일주일만 문을 열어 둘게요", ticket: ["12월 22일까지", "이 QR 로 들어오면 가입이 바로 열려요 · 닉네임과 이메일만 정하면 돼요"], qr: "큰" },
+  { t: "end", title: "Q&A", sub: "궁금한 점, 편하게 물어봐 주세요", qna: ["AI가 쓰는 글, 믿어도 되나요?", "개인정보와 비밀번호는 안전한가요?", "다른 팀·회사에서도 쓸 수 있나요?", "앞으로 어떤 기능이 붙나요?"], foot: "발표 뒤에도 오늘의 질문과 아티클에서 이야기를 이어 가요", qr: "작은" },
 ];

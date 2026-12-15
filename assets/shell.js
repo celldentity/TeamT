@@ -69,7 +69,7 @@
   s.insertAdjacentHTML("beforebegin",
     // 상단: 로고 + (로그인한 뒤) AI 도우미·알림. 페이지 메뉴는 하단바에 있어서 중복으로 두지 않는다. 회의록·발표·로그아웃은 마이페이지 안 «바로가기» 카드로 옮겼다.
     `<header class="top" id="top"><div class="wrap top__in"><a class="logo" href="/" aria-label="HR T | 니핑 홈">HR T<i>|</i>니핑</a>` +
-    (GATE ? "" : `<div class="top__r"><button class="top__out top__ai" type="button" id="aiTop" aria-label="AI 도우미 열기" aria-haspopup="dialog" aria-expanded="false" title="AI 도우미">${IC.ai}</button><a class="bell" href="/notifications" aria-label="알림">${IC.bell}<b class="bell__n" id="bellN" hidden></b></a></div>`) +
+    (GATE ? "" : `<div class="top__r"><button class="top__out top__ppt" type="button" id="pptTop" aria-label="발표 열기" title="발표" hidden>${IC.present}</button><button class="top__out top__ai" type="button" id="aiTop" aria-label="AI 도우미 열기" aria-haspopup="dialog" aria-expanded="false" title="AI 도우미">${IC.ai}</button><a class="bell" href="/notifications" aria-label="알림">${IC.bell}<b class="bell__n" id="bellN" hidden></b></a></div>`) +
     `</div></header>`);
   // 하단 메뉴: 가입·로그인 화면(/join)에는 «로그인» 하나만 가운데에 둔다. 나머지 메뉴는 로그인이 확인된 뒤에만 보인다.
   // 로그인 확인 전(.pending)에는 메뉴를 가리되, 이 브라우저에서 로그인한 적이 있으면(localStorage tt_in) 깜박임 없이 바로 보여 준다.
@@ -432,6 +432,9 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshTabNew(); });
     setInterval(() => { if (!document.hidden) refreshTabNew(); }, 60000);
   });
+  // 발표 버튼: 원년 멤버(users.presenter, 처음 가입한 5명)에게만, 마우스를 쓰는 PC 에서만 AI 버튼 왼쪽에 보인다. 누르면 TT.present(화면 크기 팝업으로 /ppt).
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#pptTop")) TT.present(); });
+  TT.ready.then((u) => { const b = document.getElementById("pptTop"); if (b && u && u.presenter && matchMedia("(hover: hover) and (pointer: fine)").matches) b.hidden = false; });
   // 발표 시작: 누르면 /ppt —아무 키나 눌러 전체화면으로 시작한다.
   // 마우스를 쓰는 PC 는 화면 크기 팝업(주소창 없는 창)으로, 터치 기기는 같은 탭에서 연다.
   TT.present = () => {

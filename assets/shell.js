@@ -374,7 +374,8 @@
   TT.alerts = { minutes: 0, deck: 0, total: 0, latest: 0, tag: "" };
   TT.icons = IC;   // 마이페이지 카드가 같은 아이콘을 쓴다
   const paintAlerts = () => {
-    const a = TT.alerts; a.total = a.minutes + a.deck;
+    const a = TT.alerts; a.total = a.minutes;   // 발표 자료 알림은 마이페이지가 아니라 상단바 발표 버튼의 점으로 보인다
+    document.getElementById("pptTop")?.classList.toggle("has-new", !!a.deck);
     const b = document.getElementById("meN"); if (b) { b.hidden = !a.total; b.textContent = a.total > 99 ? "99+" : a.total || ""; b.closest(".tab")?.setAttribute("aria-label", a.total ? `마이페이지, 새 소식 ${a.total}개` : "마이페이지"); }
     try { a.total ? localStorage.setItem("tt_al", String(a.total)) : localStorage.removeItem("tt_al"); } catch {}
     document.dispatchEvent(new CustomEvent("tt:alerts", { detail: a }));

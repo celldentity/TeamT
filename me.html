@@ -169,7 +169,7 @@
         tile("tPush", IC.bell, "알림", off ? "꺼져 있어요 · 눌러서 켜기" : TT.pushOn ? "켜져 있어요" : "폰 알림 설정", 0, "button", "", off ? "tile--shake" : "") +
         tile("tInv", IC.mail, "초대장", "새 팀원 초대하기", 0) +
         tile("tProf", IC.edit, "정보 변경", "닉네임·한 줄 소개", 0) +
-        (user.presenter ? tile("tMin", IC.mic, "회의록", a.minutes ? `새 회의록 ${a.minutes}개` : "회의 요약·전사", a.minutes, "a", "/minutes", "tile--prem") + tile("tPre", IC.present, "발표", a.deck ? "발표 자료가 바뀌었어요" : "전체화면 발표", a.deck, "button", "", "tile--prem") : "") +
+        (user.presenter ? tile("tMin", IC.mic, "회의록", a.minutes ? `새 회의록 ${a.minutes}개` : "회의 요약·전사", a.minutes, "a", "/minutes", "tile--prem") : "") +
         tile("tOut", IC.out, "로그아웃", "이 기기에서 나가기", 0, "button", "", "tile--out");
     }
     // 창(정보 변경·알림·초대장): 누르면 아래에서 올라오고, 바깥·✕·Esc 로 닫는다
@@ -179,7 +179,7 @@
     function shClose() { if (!shEl) return; shEl.hidden = true; shEl = null; document.body.style.overflow = ""; document.removeEventListener("keydown", onSh); shFrom?.focus?.(); }
     document.querySelectorAll(".sh").forEach((el) => el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-x]")) shClose(); }));
     const SHEET = { tPush: "sh-push", tInv: "sh-inv", tProf: "sh-prof" };
-    tilesEl.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (!t) return; if (t.id === "tPre") TT.present(); else if (t.id === "tOut") TT.askLogout(); else if (SHEET[t.id]) shOpen(SHEET[t.id]); });
+    tilesEl.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (!t) return; if (t.id === "tOut") TT.askLogout(); else if (SHEET[t.id]) shOpen(SHEET[t.id]); });
     // 발표 카드의 «새 소식»은 눌러서 열어 보지 않아도, 카드가 화면에 2.5초쯤 보였으면 본 것으로 친다(예전엔 발표를 열어야만 사라져서 계속 남아 있었다).
     let deckWatch = null, deckT = 0;
     function watchDeck() {

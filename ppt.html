@@ -334,7 +334,7 @@
       <div class="a3__a"><span>▼ 요청</span><span>▲ 응답</span></div>
       <div class="tier t2"><div class="tier__l"><em>TIER 2</em><b>서버</b></div><div class="tier__b"><div class="bx"><b>Cloudflare</b><span>주소와 HTTPS 보안</span></div><div class="bx"><b>Vercel</b><span>정적 페이지 + API 함수 (필요할 때만 실행)</span></div><div class="bx"><b>크론</b><span>평일 아침 질문 · 5분마다 정리</span></div></div></div>
       <div class="a3__a"><span>▼ 읽고 쓰기</span><span>▲ 결과</span></div>
-      <div class="tier t3"><div class="tier__l"><em>TIER 3</em><b>저장소</b></div><div class="tier__b"><div class="bx"><b>TiDB Cloud</b><span>글·댓글·계정 표 (MySQL 호환, 도쿄)</span></div><div class="bx"><b>Cloudflare R2</b><span>사진·동영상·PDF 비공개 보관 — 큰 파일은 브라우저가 서명 주소로 직접 올려요</span></div></div></div>
+      <div class="tier t3"><div class="tier__l"><em>TIER 3</em><b>저장소</b></div><div class="tier__b"><div class="bx"><b>TiDB Cloud</b><span>글·댓글·계정 SQL 테이블 (MySQL 호환, 도쿄)</span></div><div class="bx"><b>Cloudflare R2</b><span>사진·동영상·PDF 비공개 보관 — 큰 파일은 브라우저가 서명 주소로 직접 올려요</span></div></div></div>
     </div><aside class="out"><h4>바깥 서비스</h4><ul><li><b>Claude</b><span>미드핑의 글·AI 도우미</span></li><li><b>웹 푸시</b><span>폰 알림</span></li><li><b>Gmail</b><span>인증번호 메일</span></li><li><b>구글 시트</b><span>HR 일력 원고</span></li></ul></aside></div>`, " dn"),
     // 표 관계도(크랙 발표의 «Database Architecture» 장처럼): 가운데 users, 나머지는 users·posts·comments 의 번호로 이어진다. 선은 아래 drawER 가 긋는다.
     erd: (s) => sec(s, `<div class="er"><svg aria-hidden="true"></svg>

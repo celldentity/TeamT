@@ -448,8 +448,7 @@
       L.forEach((l, i) => {
         const sy = row(l.s), ty = row(l.d), S = T[l.sn], D = T[l.tn];
         const sx = l.sideL ? S.l : S.r;
-        const tL = l.tg === l.sg ? l.sideL : COL[l.tn] > COL[l.sn];                       // 도착 면: 같은 통로면 시작과 같은 쪽, 아니면 시작을 바라보는 쪽
-        const ex = tL ? D.l : D.r;
+        const ex = l.tg === COL[l.tn] ? D.r : D.l;   // 도착 면: 도착 표의 «오른쪽 통로»(tg = 그 표의 열)로 오면 오른쪽 옆면, «왼쪽 통로»(열-1)로 오면 왼쪽 옆면 — 선이 표 안을 가로지르지 않는다
         const lx1 = gx[l.sg].c + off(lane[l.sg], i, gx[l.sg].w, u * .7), lx2 = gx[l.tg].c + off(lane[l.tg], i, gx[l.tg].w, u * .7);
         const P = l.mid ? [[sx, sy], [lx1, sy], [lx1, ym + off(midLane, i, yw, u * .8)], [lx2, ym + off(midLane, i, yw, u * .8)], [lx2, ty], [ex, ty]] : [[sx, sy], [lx1, sy], [lx1, ty], [ex, ty]];
         const col = `var(${LCOL[l.tn]})`;

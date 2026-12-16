@@ -4,7 +4,7 @@
 //   · story(큰 한 문장 q:[줄…] + 카드 chips:[[굵은 말, 풀어쓴 말]…] + 이어지는 말 then + 맺는 검은 알약 foot)
 //   · pair(고민→답 쌍, rows:[[고민, 답]…]) · flow(번호 단계 카드, steps:[[굵은 말, 풀어쓴 말]…], loop:맨 아래 «되돌아가요» 알약) · qcards(질문 카드 세 장, items:[[질문, 답]…])
 //   · timeline(가로 시간선, items:[[때, 굵은 말, 풀어쓴 말]…]) · tiles(작은 타일 여섯 장, items:[[동그라미 글자, 굵은 말, 풀어쓴 말]…]) · articles(최신 글, 서버)
-//   · ask(큰 질문 q + 선택지 opts:[[굵은 말, 풀어쓴 말]…] + 맺는 말 foot) · arch(3티어 구조도, 내용은 ppt.html 에 그려 둠) · tools(만든 도구 타일 items:[[글자 두 개, 이름, 한 줄 설명, 색 a|b|c]…]) · erd(표 관계도, 내용은 ppt.html 에 그려 둠) · end(마무리, ticket:[큰 글, 작은 글] 이 있으면 가입 티켓 모양)
+//   · ask(큰 질문 q + 선택지 opts:[[굵은 말, 풀어쓴 말]…] + 맺는 말 foot) · arch(3티어 구조도, 내용은 ppt.html 에 그려 둠) · tools(만든 도구 타일 items:[[로고 키(assets/deck-logos.js), 이름, 한 줄 설명]…]) · erd(표 관계도, 내용은 ppt.html 에 그려 둠) · end(마무리, ticket:[큰 글, 작은 글] 이 있으면 가입 티켓 모양)
 //   · phone(폰 틀 안에 실제 사이트 — pts:[왼쪽 설명 줄…], tabs:[[버튼 이름, 주소]…] 첫 주소가 먼저 열리고 버튼으로 바꾼다. 같은 도메인 iframe 이라 vercel.json 의 X-Frame-Options 는 SAMEORIGIN)
 // 모든 장 공통 칸: hush:false 이면 오른쪽 위 «쉿·갸우뚱» 캐릭터를 뺀다(빈 자리가 없는 장). 배경의 눈·마을은 ppt.html 이 맡는다.
 // 운영자에게 마이페이지 «발표 자료가 바뀌었어요» 알림을 띄우고 싶을 때만 이 판 번호를 1 올린다(발표 내용이 실제로 달라졌을 때). 오타·문구 다듬기·이름 바꾸기는 올리지 않는다 — 그런 수정마다 알림이 뜨던 문제(2026-11-20)로 이렇게 바꿨다.
@@ -76,16 +76,16 @@ window.DECK = [
   ], foot: "지금은 점수만 쌓여요 — 쓸 곳을 같이 정하고 싶어요" },
   { t: "arch", k: "05 · 기술은 살짝", title: "세 티어로 구성했어요" },
   { t: "tools", k: "05 · 기술은 살짝", title: "이런 도구로 만들었어요", lead: "코드는 AI와 함께 짜고, 질문 일러스트·마스코트는 FLUX 모델로 우리 노트북에서 직접 만들었어요", items: [
-    ["Ag", "Antigravity", "코드 작업 환경(IDE)", "a"],
-    ["Cc", "Claude Code", "코드 작성·점검", "b"],
-    ["Gm", "Gemini", "AI 작업 보조", "c"],
-    ["Fx", "FLUX", "일러스트·캐릭터 생성", "a"],
-    ["Cl", "Claude API", "미드핑(AI 글쓴이)", "b"],
-    ["Ti", "TiDB Cloud", "SQL 데이터 저장소", "c"],
-    ["Vc", "Vercel", "배포 · 서버 함수", "a"],
-    ["Cf", "Cloudflare", "주소(DNS)·보안·파일 보관", "b"],
-    ["Ho", "Hostinger", "도메인 tnieping.com 구입", "c"],
-    ["Gh", "GitHub", "코드 보관·협업", "a"],
+    ["antigravity", "Antigravity", "코드 작업 환경(IDE)"],
+    ["claudecode", "Claude Code", "코드 작성·점검"],
+    ["gemini", "Gemini", "AI 작업 보조"],
+    ["flux", "FLUX", "이미지 생성 모델"],
+    ["claude", "Claude API", "미드핑(AI 글쓴이)"],
+    ["tidb", "TiDB Cloud", "SQL 데이터 저장소"],
+    ["vercel", "Vercel", "배포 · 서버 함수"],
+    ["cloudflare", "Cloudflare", "주소(DNS)·보안·파일 보관"],
+    ["hostinger", "Hostinger", "도메인 tnieping.com 구입"],
+    ["github", "GitHub", "코드 보관·협업"],
   ] },
   { t: "pwa", k: "05 · 기술은 살짝", title: "앱 스토어 없이 설치돼요", lead: "우리 서비스는 PWA(웹 앱) 방식이에요 — 웹사이트인데 폰에 설치하면 앱처럼 쓸 수 있어요", what: [
     ["홈 화면에 아이콘이 생겨요", "주소창 없이 앱처럼 꽉 찬 화면으로 열려요"],

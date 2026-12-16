@@ -73,13 +73,12 @@
   .st__c b { display: block; font-size: calc(var(--u) * 2.1); font-weight: 800; }
   .st__c span { display: block; margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 1.4); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
   .st__r { margin: calc(var(--u) * 2.2) 0 0; font-size: calc(var(--u) * 1.9); font-weight: 700; line-height: 1.55; color: var(--ink-soft); word-break: keep-all; }
-  /* 만든 도구(tools): 둥근 정사각형 아이콘 10개(공식 로고 대신 이니셜 타일) */
-  .tz { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 1.4) calc(var(--u) * 1.4); margin-top: calc(var(--u) * -1.8); }
+  /* 만든 도구(tools): 둥근 정사각형 앱 아이콘 10개 — 각 서비스의 실제 마크(assets/deck-logos.js), 바탕은 브랜드 색 */
+  .tz { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 1.1) calc(var(--u) * 1.4); margin-top: calc(var(--u) * -6); }
   .tz li { display: grid; justify-items: center; gap: calc(var(--u) * .3); text-align: center; }
   .tz__i { display: grid; place-items: center; width: calc(var(--u) * 6); height: calc(var(--u) * 6); margin-bottom: calc(var(--u) * .3); border-radius: calc(var(--u) * 1.7); font-size: calc(var(--u) * 2.4); font-weight: 800; letter-spacing: -.02em; box-shadow: 0 calc(var(--u) * .4) calc(var(--u) * 1.4) rgb(185 166 240 / .28); }
-  .tz__i--a { background: var(--pink); }
-  .tz__i--b { background: var(--lavender); }
-  .tz__i--c { background: var(--blush); box-shadow: inset 0 0 0 calc(var(--u) * .2) var(--pink-deep), 0 calc(var(--u) * .4) calc(var(--u) * 1.4) rgb(185 166 240 / .28); }
+  .tz__i { color: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), 0 calc(var(--u) * .4) calc(var(--u) * 1.4) rgb(185 166 240 / .28); }
+  .tz__i svg { width: 58%; height: 58%; display: block; }
   .tz b { font-size: calc(var(--u) * 1.7); font-weight: 800; }
   .tz span { font-size: calc(var(--u) * 1.15); color: var(--ink-soft); line-height: 1.45; word-break: keep-all; }
   /* PWA 설명(pwa): 왼쪽 «뭐예요», 오른쪽 «설치하는 법» 세 칸 */
@@ -320,6 +319,7 @@
   <p>발표 화면은 가로 모양(16:9)이에요.<br>돌리면 글자가 읽기 좋게 커져요.</p>
 </div>
 <script src="/assets/deck.js"></script>
+<script src="/assets/deck-logos.js"></script>
 <script>
 (async () => {
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -372,7 +372,7 @@
     tiles: (s) => sec(s, `<ul class="tg">${li(s.items, ([i, b, d, ic]) => `<li><div class="tg__l"><div class="tg__i">${ICON[ic] || esc(i)}</div><em class="tg__t">${esc(i)}</em></div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul>`),
     articles: (s) => sec(s, posts && posts.posts && posts.posts.length ? `<ul class="ar">${posts.posts.slice(0, 4).map((p) => `<li><em${p.ai ? ' class="ai"' : ""}>${esc(p.category)}${p.ai ? " · AI" : ""}</em><b>${esc(p.title)}</b></li>`).join("")}</ul>` : '<p class="none">아직 올라온 글이 없어요.</p>'),
     wish: (s) => sec(s, `<div class="wf">${s.flow.map((t, k) => (k ? `<span class="wf__a${k === s.flow.length - 1 ? " dz" : ""}">${k === s.flow.length - 1 ? "⇢" : "→"}</span>` : "") + `<div class="wf__n">${esc(t)}</div>`).join("")}</div><ul class="wo">${li(s.opts, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
-    tools: (s) => sec(s, `<ul class="tz">${li(s.items, ([m, n, d, c]) => `<li><div class="tz__i tz__i--${c}" aria-hidden="true">${esc(m)}</div><b>${esc(n)}</b><span>${esc(d)}</span></li>`)}</ul>`, " dn"),
+    tools: (s) => sec(s, `<ul class="tz">${li(s.items, ([m, n, d]) => `<li><div class="tz__i" style="background:${(window.DECK_LOGOS[m] || {}).bg}" aria-hidden="true">${(window.DECK_LOGOS[m] || {}).svg || ""}</div><b>${esc(n)}</b><span>${esc(d)}</span></li>`)}</ul>`, " dn"),
     ask: (s) => sec(s, `<div class="as"><p class="as__q">${esc(s.q)}</p><ul class="as__o">${li(s.opts, ([b, d], k) => `<li><div class="as__l">${"ABC"[k]}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul></div>${s.foot ? `<p class="ask__f">${esc(s.foot)}</p>` : ""}`, " dn"),
     // 3층 구조도(크랙 발표의 «서비스 아키텍처» 장처럼): 화면 → 서버 → 저장소, 오른쪽은 서버가 필요할 때 부르는 바깥 서비스
     // 폰 틀: 왼쪽 설명 + (탭이 둘 이상이면 화면 바꾸는 버튼) · 오른쪽 폰 안에 실제 사이트. iframe 은 그 장이 가까워지면 만든다(아래 phoneLoad).

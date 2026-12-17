@@ -21,18 +21,20 @@ const kstNow = (now = new Date()) => new Date(now.getTime() + 9 * 36e5);
 const ymd = (d) => d.toISOString().slice(0, 10);
 const mondayOf = (k) => ymd(new Date(k.getTime() - ((k.getUTCDay() + 6) % 7) * 864e5));
 
-// ── 오늘의 질문: 이번 주에 아직 안 걸린 사람 중, 가장 오래전에 걸렸던(안 걸렸던) 사람을 무작위로 ──
+// ── 오늘의 질문: 최근 AVOID_DAYS 일(달력 기준) 안에 지목되지 않은 사람 중 무작위 ──
+// 가입자가 늘어도 같은 규칙이다. 가입자가 적어 모두 최근에 걸렸으면 가장 오래전에 걸린 사람들 중 무작위.
+const AVOID_DAYS = 5;
 async function pickMember(db, date) {
   const [users] = await db.query("SELECT id, nickname FROM users ORDER BY id");
   if (!users.length) return null;
-  const mon = mondayOf(new Date(date + "T00:00:00Z"));
-  const [rows] = await db.query("SELECT target_id, MAX(qdate) AS last, SUM(qdate >= ?) AS this_week FROM posts WHERE kind = 'daily' AND target_id IS NOT NULL GROUP BY target_id", [mon]);
-  const by = new Map(rows.map((r) => [r.target_id, { last: r.last ? ymd(new Date(r.last)) : "", week: Number(r.this_week) > 0 }]));
-  let pool = users.filter((u) => !(by.get(u.id) || {}).week);          // 이번 주에 이미 걸린 사람은 뺀다
-  if (!pool.length) pool = users;                                     // 가입자가 요일 수보다 적으면 한 바퀴 돈 뒤 다시
-  const lastOf = (u) => (by.get(u.id) || {}).last || "";
-  const oldest = pool.reduce((m, u) => (lastOf(u) < m ? lastOf(u) : m), "9999");
-  return pick(pool.filter((u) => lastOf(u) === oldest));               // 가장 오래 안 걸린 사람들 중 무작위
+  const from = ymd(new Date(new Date(date + "T00:00:00Z").getTime() - AVOID_DAYS * 864e5));
+  const [rows] = await db.query("SELECT target_id, MAX(qdate) AS last FROM posts WHERE kind = 'daily' AND target_id IS NOT NULL AND qdate < ? GROUP BY target_id", [date]);
+  const last = new Map(rows.map((r) => [r.target_id, r.last ? ymd(new Date(r.last)) : ""]));
+  const lastOf = (u) => last.get(u.id) || "";                          // "" = 한 번도 안 걸림
+  const pool = users.filter((u) => lastOf(u) < from);                  // 최근 AVOID_DAYS 일 안에 걸린 사람은 뺀다
+  if (pool.length) return pick(pool);
+  const oldest = users.reduce((m, u) => (lastOf(u) < m ? lastOf(u) : m), "9999");
+  return pick(users.filter((u) => lastOf(u) === oldest));
 }
 
 async function newQuestion(db, kind, date) {

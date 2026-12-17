@@ -28,14 +28,6 @@
   .bg__v { position: absolute; right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 2.6); width: calc(var(--u) * 56); height: auto; }
   .bg__g { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--u) * 5.2); }
   .bg__s { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* 오른쪽 위 캐릭터: 우리 T조 캐릭터가 고개를 갸우뚱, 물음표가 둥실 (장마다 다른 캐릭터) */
-  .hs { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 1.6); width: calc(var(--u) * 10); pointer-events: none; }
-  .hs img { display: block; width: 100%; height: auto; border-radius: 22%; box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.4) rgba(120, 90, 190, .22); transform-origin: 50% 100%; animation: hsTilt 3.6s ease-in-out infinite; }
-  .hs b { position: absolute; font-weight: 800; color: var(--pink-deep); animation: hsQ 2.6s ease-in-out infinite; }
-  .hs b:nth-of-type(1) { right: calc(var(--u) * -1.6); top: calc(var(--u) * -2.4); font-size: calc(var(--u) * 3.6); }
-  .hs b:nth-of-type(2) { left: calc(var(--u) * -1.8); top: calc(var(--u) * .4); font-size: calc(var(--u) * 2.4); color: var(--lavender-deep); animation-delay: -1.3s; }
-  @keyframes hsTilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
-  @keyframes hsQ { 0%, 100% { transform: translateY(0); opacity: .95; } 50% { transform: translateY(calc(var(--u) * -.7)); opacity: .5; } }
   /* 마을 집 창문: 불빛이 제각각 깜빡인다 */
   .bg__v .wn { animation: wnBlink 4.2s ease-in-out infinite; filter: drop-shadow(0 0 2.5px rgba(255, 205, 90, .9)); }
   @keyframes wnBlink { 0%, 100% { opacity: 1; } 18% { opacity: .35; } 26% { opacity: 1; } 62% { opacity: .9; } 70% { opacity: .25; } 80% { opacity: 1; } }
@@ -303,7 +295,7 @@
     @keyframes turnPhone { 0%, 25% { transform: rotate(0); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
   @media (orientation: portrait) and (max-width: 820px) { .turn { display: grid; } }
   @media (prefers-reduced-motion: reduce) { .turn svg, .fw__c { animation: none; } }
-  @media (prefers-reduced-motion: reduce) { .hs img, .hs b, .bg__v .wn { animation: none; } .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .bg__v .wn { animation: none; } .hm, .hm__c, .er svg path, .er svg circle { transition: none; } .sl, .sl.on, .pg { transition: none; } .sl, .sl.past { transform: none; } }
 </style>
 </head>
 <body class="wait">
@@ -330,12 +322,9 @@
   const [posts, tcs] = await Promise.all([get("/api/posts?limit=4"), get("/api/teamcards")]);
   // 장 공통 머리(작은 알약 글자 + 제목 + 한 줄 설명)와 본문 틀
   const hd = (s) => `<header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2>${s.lead ? `<p class="sl__l">${esc(s.lead)}</p>` : ""}</header>`;
-  // 오른쪽 위 우리 T조 캐릭터(assets/chars, 로더와 같은 10종 — 장마다 다른 아이): 갸우뚱하며 물음표가 남는다. 빈 자리가 있는 장(sec 로 그리는 장)마다 붙고 hush:false 로 뺄 수 있다.
   // 가입 티켓 QR 카드: deck.js 의 DECK_QR(SVG 경로)을 흰 카드에 그린다. 위쪽 여백(quiet zone) 2칸 포함.
   const qrCard = (small) => { const q = window.DECK_QR; return q ? `<div class="cover__q${small ? " cover__q--s" : ""}"><svg viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" role="img" aria-label="가입 QR"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#171719"/></svg><span>12월 22일까지 · 가입 QR</span></div>` : ""; };
-  let hushN = 0;
-  const HUSH = () => `<div class="hs" aria-hidden="true"><img src="/assets/chars/${String((hushN++ * 3) % 10).padStart(2, "0")}.webp" alt=""><b>?</b><b>?</b></div>`;
-  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div>${s.hush === false ? "" : HUSH()}</section>`;
+  const sec = (s, inner, cls = "") => `<section class="sl${cls}">${hd(s)}<div class="bd">${inner}</div></section>`;
   // 배경: 눈 덮인 마을(오른쪽 뒤) · 바닥에 쌓인 눈 · 내리는 눈(canvas)
   const SR = (a, p, b) => { const d = `M${a} L${p} L${b}`; return `<path d="${d}" fill="none" stroke="#dcd2fa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; };
   const house = (x, w, h, wall, roof, rh) => {
@@ -380,7 +369,7 @@
     arch: (s) => sec(s, `<div class="a3"><div class="a3__t">
       <div class="tier"><div class="tier__l"><em>TIER 1</em><b>화면</b></div><div class="tier__b"><div class="bx"><b>폰 · 브라우저 (PWA)</b><span>HTML + 바닐라 JS, 홈 화면에 추가하면 앱처럼 열려요</span></div><div class="bx"><b>서비스 워커</b><span>폰 알림 받기 · 앱 아이콘에 새 소식 숫자</span></div></div></div>
       <div class="a3__a"><span>▼ 요청</span><span>▲ 응답</span></div>
-      <div class="tier t2"><div class="tier__l"><em>TIER 2</em><b>서버</b></div><div class="tier__b"><div class="bx"><b>Cloudflare</b><span>도메인 tnieping.com(Hostinger에서 구입)의 주소·HTTPS 보안</span></div><div class="bx"><b>Vercel</b><span>정적 페이지 + API 함수 (필요할 때만 실행)</span></div><div class="bx"><b>크론</b><span>평일 아침 질문 · 5분마다 정리</span></div></div></div>
+      <div class="tier t2"><div class="tier__l"><em>TIER 2</em><b>서버</b></div><div class="tier__b"><div class="bx"><b>Cloudflare</b><span>도메인 tnieping.com 앞단에서 주소(DNS)·HTTPS 보안</span></div><div class="bx"><b>Vercel</b><span>정적 페이지 + API 함수 (필요할 때만 실행)</span></div><div class="bx"><b>크론</b><span>평일 아침 질문 · 5분마다 정리</span></div></div></div>
       <div class="a3__a"><span>▼ 읽고 쓰기</span><span>▲ 결과</span></div>
       <div class="tier t3"><div class="tier__l"><em>TIER 3</em><b>저장소</b></div><div class="tier__b"><div class="bx"><b>TiDB Cloud</b><span>글·댓글·계정 SQL 테이블 (MySQL 호환, 도쿄)</span></div><div class="bx"><b>Cloudflare R2</b><span>사진·동영상·PDF 비공개 보관 — 큰 파일은 브라우저가 서명 주소로 직접 올려요</span></div></div></div>
     </div><aside class="out"><h4>바깥 서비스</h4><ul><li><b>Claude</b><span>미드핑의 글·AI 도우미</span></li><li><b>웹 푸시</b><span>폰 알림</span></li><li><b>Gmail</b><span>인증번호 메일</span></li><li><b>구글 시트</b><span>HR 일력 원고</span></li></ul></aside></div>`, " dn"),

@@ -3,7 +3,7 @@
 //        → {id, full:{url,type}, thumb:{url,type}|null}   브라우저가 이 주소들로 R2 에 PUT 한다(서버를 거치지 않는다)
 //   POST /api/media?a=done   {id}      → 다 올렸다고 알림. 크기를 R2 에서 직접 확인하고 {media} 를 돌려준다
 //   POST /api/media?a=remove {id}      → 아직 글에 안 붙은 내 파일 지우기
-//   GET  /api/media?id=N&v=thumb|full  → 비공개 버킷의 파일로 보내 주는 임시 주소(1시간)로 302. 사진은 <img>, 동영상은 <video> 가 그대로 쓴다
+//   GET  /api/media?id=N&v=thumb|full|orig  → 비공개 버킷의 파일로 보내 주는 임시 주소(1시간)로 302. 사진은 <img>, 동영상은 <video> 가 그대로 쓴다
 const L = require("./_lib");
 const M = require("./_media");
 
@@ -16,11 +16,11 @@ module.exports = async (req, res) => {
     const db = L.db();
 
     if (req.method === "GET") {
-      const id = Number(req.query.id), v = req.query.v === "thumb" ? "thumb" : "full";
+      const id = Number(req.query.id), v = req.query.v === "thumb" ? "thumb" : req.query.v === "orig" ? "orig" : "full";
       if (!Number.isInteger(id) || id < 1) return L.json(res, 400, { error: "잘못된 요청입니다." });
       const [rows] = await db.query("SELECT owner_id, status, has_thumb, mime FROM post_media WHERE id = ?", [id]);
       const m = rows[0];
-      if (!m || (m.status !== 1 && m.owner_id !== me.id) || (v === "thumb" && !m.has_thumb)) return L.json(res, 404, { error: "파일을 찾을 수 없어요." });
+      if (!m || (m.status !== 1 && m.owner_id !== me.id) || (v === "thumb" && !m.has_thumb) || (v === "orig" && m.owner_id !== me.id)) return L.json(res, 404, { error: "파일을 찾을 수 없어요." });
       res.statusCode = 302;
       res.setHeader("Location", await M.getUrl(id, m.mime === "image/gif" ? "full" : v));   // GIF 는 썸네일(정지 JPEG) 대신 움직이는 원본을 준다 — 목록·댓글·피드 어디에 놓여도 화면에 보이면 바로 재생
       res.setHeader("Cache-Control", "private, max-age=900");   // 임시 주소는 1시간이라 15분 동안 다시 묻지 않는다

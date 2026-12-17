@@ -17,7 +17,8 @@ const IMAGE_MIME = "image/jpeg";
 const IMAGE_MIMES = new Set(["image/jpeg", "image/gif"]);   // GIF 는 줄이지 않고 원본 그대로 올려 움직이게 한다(MAX_IMAGE 12MB 이하)
 const PUT_SECONDS = 7200, GET_SECONDS = 3600;
 
-const key = (id, v) => `media/${id}/${v === "thumb" ? "thumb.jpg" : "full"}`;
+// orig = 얼굴 가리기 등으로 공개본을 바꿔 치우고 남겨 둔 원본(올린 사람만 볼 수 있다, api/media.js)
+const key = (id, v) => `media/${id}/${v === "thumb" ? "thumb.jpg" : v === "orig" ? "orig" : "full"}`;
 const bucket = () => L.env.R2_BUCKET;
 const putUrl = (id, v, type, size) => getSignedUrl(L.r2(), new PutObjectCommand({ Bucket: bucket(), Key: key(id, v), ContentType: type, ContentLength: size }), { expiresIn: PUT_SECONDS });
 const getUrl = (id, v) => getSignedUrl(L.r2(), new GetObjectCommand({ Bucket: bucket(), Key: key(id, v) }), { expiresIn: GET_SECONDS });
@@ -27,7 +28,7 @@ const head = async (id, v) => { try { return await L.r2().send(new HeadObjectCom
 async function removeFiles(ids) {
   if (!ids.length) return;
   try {
-    await L.r2().send(new DeleteObjectsCommand({ Bucket: bucket(), Delete: { Quiet: true, Objects: ids.flatMap((id) => [{ Key: key(id, "full") }, { Key: key(id, "thumb") }]) } }));
+    await L.r2().send(new DeleteObjectsCommand({ Bucket: bucket(), Delete: { Quiet: true, Objects: ids.flatMap((id) => [{ Key: key(id, "full") }, { Key: key(id, "thumb") }, { Key: key(id, "orig") }]) } }));
   } catch (e) { console.error("media remove", e); }
 }
 // 주간 토론 정리 리포트(PDF) — 운영자가 scripts/make_report.js 로 올린다. R2 reports/<글번호>.pdf

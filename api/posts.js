@@ -87,6 +87,11 @@ module.exports = async (req, res) => {
         const [rows] = await db.query("SELECT id FROM posts WHERE created_at > ? AND (author_id IS NULL OR author_id <> ?) ORDER BY id DESC LIMIT 100", [after, me.id]);
         return L.json(res, 200, { count: rows.length, ids: rows.map((r) => r.id), now: t.now });
       }
+      // 피드 탭의 «새 글» 숫자: 최근 30일 안에 남이 올린 피드 글 번호들(읽음 여부는 브라우저가 기억한다)
+      if (req.query.feedNew) {
+        const [rows] = await db.query("SELECT id FROM posts WHERE kind = 'feed' AND author_id <> ? AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY id DESC LIMIT 100", [me.id]);
+        return L.json(res, 200, { ids: rows.map((r) => r.id) });
+      }
       if (!req.query.id && req.query.feed) {
         const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20)), before = Number(req.query.before) || 0;
         const [rows] = await db.query(`${SELECT}, p.body FROM posts p LEFT JOIN users u ON u.id = p.author_id LEFT JOIN users t ON t.id = p.target_id WHERE p.kind = 'feed'${before ? " AND p.id < ?" : ""} ORDER BY p.id DESC LIMIT ?`, before ? [me.id, before, limit + 1] : [me.id, limit + 1]);

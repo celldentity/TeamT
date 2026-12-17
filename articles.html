@@ -98,6 +98,26 @@
     const away = (e) => { if (!$("filt").contains(e.target)) close(); };
     const esc = (e) => { if (e.key === "Escape") close(); };
     btn.addEventListener("click", () => (isOpen() ? close() : open()));
+    // ── 피드 탭의 «새 글» 숫자: 남이 올린 최근 피드 글 중 아직 안 본 개수. 글이 화면에 0.8초 보이면(또는 글을 열면) 본 것으로 치고 숫자가 줄어든다.
+    let newIds = [];
+    const paintNew = () => {
+      const seen = TT.feed.seenGet(user.id) || [], n = newIds.filter((i) => !seen.includes(i)).length;
+      let b = $("tabFeed").querySelector(".seg__n"); if (!n) { b?.remove(); return; }
+      if (!b) { b = document.createElement("i"); b.className = "seg__n"; $("tabFeed").append(b); }
+      b.textContent = n > 99 ? "99+" : n; $("tabFeed").setAttribute("aria-label", `피드, 새 글 ${n}개`);
+    };
+    TT.call("/api/posts?feedNew=1").then((r) => { newIds = r.ids; if (TT.feed.seenGet(user.id) === null) TT.feed.seenAdd(user.id, newIds); paintNew(); }).catch(() => {});
+    let seenIO = null, seenT = new Map();
+    function watchFeed() {
+      seenIO?.disconnect(); seenT.forEach(clearTimeout); seenT.clear();
+      if (!("IntersectionObserver" in window)) return;
+      seenIO = new IntersectionObserver((es) => es.forEach((e) => {
+        const id = Number(e.target.dataset.id);
+        if (e.isIntersecting && newIds.includes(id)) seenT.set(id, setTimeout(() => { TT.feed.seenAdd(user.id, [id]); paintNew(); }, 800));
+        else { clearTimeout(seenT.get(id)); seenT.delete(id); }
+      }), { threshold: 0.5 });
+      $("feeds").querySelectorAll(".fd").forEach((el) => seenIO.observe(el));
+    }
     // ── 피드 탭: 주소 끝 #feed 로 기억한다. 처음 열 때 받아 오고, 저장이 끝나면 다시 받는다.
     let tab = location.hash === "#feed" ? "feed" : "art", feedRaw = [], feedMore = false, feedLoaded = false, feedTotal = 0, feedDelta = 0;
     const fab = document.querySelector(".fab");
@@ -108,6 +128,7 @@
       feedDelta = list.length - feedRaw.length; paintCount();
       $("feeds").innerHTML = list.map(TT.feed.card).join("");
       TT.feed.clamp($("feeds"));
+      watchFeed();
       $("feedEmpty").hidden = list.length > 0; $("feedEmpty").textContent = "아직 피드가 없어요. 오늘의 일상이나 사진을 첫 번째로 올려 보세요.";
       $("feedMore").hidden = !feedMore;
     }

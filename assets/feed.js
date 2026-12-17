@@ -89,5 +89,9 @@
     });
   }
 
-  window.TT.feed = { card, carousel, clamp, bind, frame, slide, zoom };
+  // «새 피드 글» 숫자용 읽음 기록: 기기·계정마다 본 글 번호를 localStorage 에 둔다(null = 이 기기에서 처음 → 지금까지의 글은 본 것으로 시작)
+  const sk = (uid) => "tt_fs_" + uid;
+  const seenGet = (uid) => { try { const v = JSON.parse(localStorage.getItem(sk(uid))); return Array.isArray(v) ? v : null; } catch { return null; } };
+  const seenAdd = (uid, ids) => { try { const v = seenGet(uid) || []; ids.forEach((i) => v.includes(i) || v.push(i)); localStorage.setItem(sk(uid), JSON.stringify(v.slice(-400))); } catch {} };
+  window.TT.feed = { card, carousel, clamp, bind, frame, slide, zoom, seenGet, seenAdd };
 })();

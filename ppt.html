@@ -242,6 +242,50 @@
   .ph__s { position: relative; width: calc(var(--u) * 20); height: calc(var(--u) * 20 * 844 / 390); overflow: hidden; border-radius: calc(var(--u) * 2.9); background: #fff; }
   .ph__s iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; transform-origin: 0 0; transform: scale(var(--s, .8)); }
   .pn__h { margin: 0; font-size: calc(var(--u) * 1.4); font-weight: 700; color: var(--ink-soft); }
+  /* AI 도우미 대화 장(aichat): 왼쪽 설명 + 폰 두 대(실제로 물어서 받은 답을 그대로 옮겨 그린 화면). 안쪽은 390x844 px 로 그려 폰 크기에 맞춰 줄인다(scalePhones) */
+  .sl.ac { flex-direction: row; align-items: center; gap: calc(var(--u) * 4.4); padding: 0 calc(var(--u) * 8) calc(var(--u) * 1.5); }
+  .ac__l { flex: 1; min-width: 0; }
+  .ac__p { display: grid; gap: calc(var(--u) * 1); }
+  .ac__p li { padding: calc(var(--u) * 1.1) calc(var(--u) * 1.7); border-radius: calc(var(--u) * 1.5); background: var(--blush); font-size: calc(var(--u) * 1.65); font-weight: 700; line-height: 1.45; word-break: keep-all; }
+  .ac__p li:nth-child(even) { background: var(--lavender-tint); }
+  .ac__r { flex: none; display: flex; align-items: flex-start; gap: calc(var(--u) * 1.6); }
+  .ac__c { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); }
+  .ac__c .ph__s { width: calc(var(--u) * 19); height: calc(var(--u) * 19 * 844 / 390); }
+  .ac__a { align-self: center; font-size: calc(var(--u) * 3); font-weight: 800; color: var(--pink-deep); }
+  .ac__n { margin: 0; padding: calc(var(--u) * .5) calc(var(--u) * 1.5); border-radius: 99px; background: var(--ink); color: #fff; font-size: calc(var(--u) * 1.35); font-weight: 800; }
+  .ac__in { position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow: hidden; transform-origin: 0 0; transform: scale(var(--s, .7)); background: var(--blush); font-size: 15px; line-height: 1.6; color: var(--ink); }
+  .ac__top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 16px; background: rgb(255 246 250); border-bottom: 1px solid #f6d9e6; }
+  .ac__top .lg { font-weight: 800; font-size: 19px; letter-spacing: -.03em; white-space: nowrap; } .ac__top .lg i { font-style: normal; margin: 0 .12em; color: var(--pink-deep); }
+  .ac__top .rt { display: flex; align-items: center; gap: 2px; }
+  .ac__top .rt b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ink); }
+  .ac__top .rt b.pp { width: 40px; height: 40px; margin-right: 6px; background: var(--lavender-tint); }
+  .ac__top .rt b.ai { width: 40px; height: 40px; margin-right: 4px; background: var(--pink); box-shadow: 0 0 0 3px rgb(249 168 205 / .45); }
+  .ac__top svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ac__top .ai svg { width: 22px; height: 22px; fill: var(--ink); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+  .ac__pn { position: absolute; left: 8px; right: 8px; top: 64px; bottom: 60px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid var(--lavender); border-radius: 18px; background: #fff; box-shadow: 0 14px 40px rgb(87 74 140 / .3); }
+  .ac__hd { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--pink); font-weight: 800; font-size: 16px; }
+  .ac__hd em { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #fff; font-style: normal; color: var(--pink-deep); }
+  .ac__bd { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 8px; overflow: hidden; background: var(--lavender-tint); }
+  .ac__bd p { margin: 0; }
+  .ac__ai, .ac__w { width: fit-content; max-width: 96%; padding: 10px 12px; border: 1px solid var(--lavender); border-radius: 16px 16px 16px 5px; background: #fff; font-size: 14.5px; line-height: 1.62; word-break: keep-all; }
+  .ac__ai p + p, .ac__ai p + ol, .ac__ai ol + p { margin-top: 8px; }
+  .ac__ai ol { margin: 0; padding-left: 1.4em; list-style: decimal; } .ac__ai li + li { margin-top: 2px; }
+  .ac__ai b { font-weight: 800; }
+  .ac__me { align-self: flex-end; max-width: 90%; padding: 10px 12px; border-radius: 16px 16px 5px 16px; background: var(--pink); font-size: 14.5px; line-height: 1.6; word-break: keep-all; }
+  .ac__w { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13.5px; }
+  .ac__w s { display: flex; gap: 3px; text-decoration: none; } .ac__w s i { width: 6px; height: 6px; border-radius: 50%; background: var(--pink-deep); }
+  .ac__ref { display: inline-block; padding: 0 7px; border: 1px solid var(--pink-deep); border-radius: 99px; background: var(--blush); color: var(--pink-ink); font-size: 12px; font-weight: 700; line-height: 1.7; }
+  .ac__fm { padding: 10px 12px; border-top: 1px solid var(--line); background: #fff; display: flex; align-items: center; gap: 10px; }
+  .ac__fm div { flex: 1; padding: 9px 12px; border: 1.5px solid var(--field); border-radius: 12px; color: var(--ph, #a8a3b8); font-size: 15px; }
+  .ac__fm b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--pink); font-size: 18px; }
+  .ac__tb { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgb(249 245 255); border-top: 1px solid var(--lavender); }
+  .ac__tb span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 2px 4px; font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--ink-soft); }
+  .ac__tb svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ac__tb u { display: grid; place-items: center; height: 24px; text-decoration: none; }
+  .ac__tb img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+  .ac__tb span.on { color: var(--ink); font-weight: 700; } .ac__tb span.on::before { content: ""; position: absolute; top: -1px; left: 50%; width: 26px; height: 3px; margin-left: -13px; background: var(--ink); border-radius: 0 0 3px 3px; }
+  .ac__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(rgb(238 233 252 / 0), var(--lavender-tint)); }
+  .ac__bd { position: relative; }
   .er .tb { align-self: start; }
   /* PK·FK 줄에 마우스를 올리면 이어진 줄·선이 같이 켜진다(나머지 선은 흐려진다). pw_hash 줄을 누르면 해시 설명 창 */
   .tb li[data-r] { cursor: default; transition: background .15s; }
@@ -366,6 +410,18 @@
     // 3층 구조도(크랙 발표의 «서비스 아키텍처» 장처럼): 화면 → 서버 → 저장소, 오른쪽은 서버가 필요할 때 부르는 바깥 서비스
     // 폰 틀: 왼쪽 설명 + (탭이 둘 이상이면 화면 바꾸는 버튼) · 오른쪽 폰 안에 실제 사이트. iframe 은 그 장이 가까워지면 만든다(아래 phoneLoad).
     phone: (s) => `<section class="sl pn"><div class="pn__l"><header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2></header><ul class="pn__p">${li(s.pts, (t) => `<li>${esc(t)}</li>`)}</ul>${s.tabs.length > 1 ? `<div class="pn__t">${li(s.tabs, ([n, u], k) => `<button type="button"${k ? "" : ' class="on"'} data-u="${esc(u)}">${esc(n)}</button>`)}</div>` : ""}</div><div class="pn__r"><div class="ph"><div class="ph__s" data-u="${esc(s.tabs[0][1])}"></div></div><p class="pn__h">실제 화면이에요 — 눌러 보세요</p></div></section>`,
+    // AI 도우미 대화: 폰 두 대(① 질문 ② 답). 내용은 deck.js 의 q(질문)·a(답)·wait(진행 문구)·greet(첫 인사). 답 안의 «[글 #번호]» 는 알약으로 바뀐다. 실제 화면을 그대로 옮겨 그린 것 — iframe 이 아니다.
+    aichat: (s) => {
+      const chip = (t) => esc(t).replace(/\[(글 #\d+)\]/g, '<span class="ac__ref">$1</span>');
+      const I = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;   // assets/shell.js 의 IC 와 같은 그림
+      const IC = { present: I('<path d="M3.5 4.5h17M5 4.5v10.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4.5M12 16v4M8.5 20.5h7M9.5 11l2-2.2 1.6 1.6 2.4-2.9"/>'), ai: I('<path d="M10 4.5 11.8 9l4.5 1.8L11.8 12.6 10 17.1 8.2 12.6 3.7 10.8 8.2 9zM18 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM17.5 14.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/>'), bell: I('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),
+        home: I('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'), doc: I('<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h5"/>'), lib: I('<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M10 9.2v5.6l4.8-2.8z"/>'), book: I('<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19V18.5M9.5 8h5.5M9.5 11.5h4"/>') };
+      const tabs = [["홈", IC.home, 1], ["아티클", IC.doc], ["자료실", IC.lib], ["HR 사전", IC.book], ["마이페이지", '<img src="/assets/miding.jpg" alt="">']];
+      const shell = (body) => `<div class="ph"><div class="ph__s"><div class="ac__in"><div class="ac__top"><span class="lg">HR T<i>|</i>니핑</span><span class="rt"><b class="pp">${IC.present}</b><b class="ai">${IC.ai}</b><b>${IC.bell}</b></span></div><div class="ac__pn"><div class="ac__hd"><em>✦</em>AI 도우미</div><div class="ac__bd">${body}</div><div class="ac__fm"><div>궁금한 것을 물어보세요</div><b>↑</b></div></div><div class="ac__tb">${tabs.map(([n, ic, on]) => `<span${on ? ' class="on"' : ""}><u>${ic}</u>${n}</span>`).join("")}</div></div></div></div>`;
+      const q = `<p class="ac__ai">${esc(s.greet)}</p><p class="ac__me">${esc(s.q)}</p><p class="ac__w"><s><i></i><i></i><i></i></s>${esc(s.wait)}</p>`;
+      const a = `<p class="ac__me">${esc(s.q)}</p><div class="ac__ai">${s.a.map((b) => b.h ? `<p><b>${esc(b.h)}</b></p>` : b.ol ? `<ol>${b.ol.map((x) => `<li>${chip(x)}</li>`).join("")}</ol>` : `<p>${chip(b.p)}</p>`).join("")}</div><div class="ac__fade"></div>`;
+      return `<section class="sl ac"><div class="ac__l"><header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2></header><ul class="ac__p">${li(s.pts, (t) => `<li>${esc(t)}</li>`)}</ul></div><div class="ac__r"><div class="ac__c">${shell(q)}<p class="ac__n">${esc(s.caps[0])}</p></div><span class="ac__a" aria-hidden="true">→</span><div class="ac__c">${shell(a)}<p class="ac__n">${esc(s.caps[1])}</p></div></div></section>`;
+    },
     arch: (s) => sec(s, `<div class="a3"><div class="a3__t">
       <div class="tier"><div class="tier__l"><em>TIER 1</em><b>화면</b></div><div class="tier__b"><div class="bx"><b>폰 · 브라우저 (PWA)</b><span>HTML + 바닐라 JS, 홈 화면에 추가하면 앱처럼 열려요</span></div><div class="bx"><b>서비스 워커</b><span>폰 알림 받기 · 앱 아이콘에 새 소식 숫자</span></div></div></div>
       <div class="a3__a"><span>▼ 요청</span><span>▲ 응답</span></div>
@@ -462,7 +518,7 @@
     b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
     phoneLoad(b.closest(".sl"), b.dataset.u);
   });
-  addEventListener("resize", scalePhones);
+  scalePhones(); addEventListener("resize", scalePhones);
   // 눈 내리기: 90송이가 천천히 흔들리며 떨어진다. 탭이 가려지면 브라우저가 멈추고, «동작 줄이기» 설정이면 한 번만 그린다.
   (() => {
     const cv = stage.querySelector(".bg__s"), g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;

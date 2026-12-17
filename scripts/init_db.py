@@ -122,6 +122,14 @@ CREATE = [
       UNIQUE KEY uq_notice_day (user_id, kind, day),
       KEY ix_notice_user (user_id, created_at)
     ) CHARACTER SET utf8mb4""",
+    # 문의하기: 팀원이 운영자에게 남기는 문의. 운영자는 /api/inquiries?all=1 로 사람별로 본다.
+    """CREATE TABLE IF NOT EXISTS inquiries (
+      id         BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id    BIGINT NOT NULL,
+      body       VARCHAR(1000) NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY ix_inq_user (user_id, created_at)
+    ) CHARACTER SET utf8mb4""",
     # 비밀번호 찾기 인증번호(6자리): 사용자당 한 줄. 번호 자체가 아니라 서명 해시만 저장하고, 10분 뒤 만료·5번 틀리면 폐기.
     # sent_at = 마지막 발송(1분 쿨다운), n_hour/hour_at = 1시간 안 발송 횟수(메일 폭탄 방지)
     """CREATE TABLE IF NOT EXISTS pw_resets (

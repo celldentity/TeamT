@@ -10,7 +10,7 @@
 // 운영자에게 마이페이지 «발표 자료가 바뀌었어요» 알림을 띄우고 싶을 때만 이 판 번호를 1 올린다(발표 내용이 실제로 달라졌을 때). 오타·문구 다듬기·이름 바꾸기는 올리지 않는다 — 그런 수정마다 알림이 뜨던 문제(2026-11-20)로 이렇게 바꿨다.
 // 10분 발표 기준(2026-12-13 구성): 표지·목차 0:30 · T조·팀원 1:00 · 왜 1:00 · 어떻게 2:00 · 직접 보기 2:00 · 앞으로의 고민 1:30 · 기술 1:00 · 엔딩 1:00. 장당 약 40초.
 // 이 판 번호가 올라가면 «발표 자료가 바뀌었어요» 알림이 뜨는데, 운영자(관리자) 한 사람에게만 뜬다(다른 발표자에게는 안 뜸).
-window.DECK_REV = 12;
+window.DECK_REV = 13;
 // 발표용 가입 티켓 QR(33x33 모듈의 SVG 경로) — scripts/make_ticket.js 로 만든 링크, 한국 날짜 2026-12-22 끝까지만 가입이 열린다. 새로 만들면 이 값과 ppt.html·deck.js 의 날짜 문구를 같이 바꾼다.
 window.DECK_QR = {"n": 33, "d": "M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM14 0h2v1h-2zM18 0h1v1h-1zM21 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h3v1h-3zM16 1h2v1h-2zM20 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h7v1h-7zM17 2h5v1h-5zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h1v1h-1zM19 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM11 4h1v1h-1zM14 4h2v1h-2zM17 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h3v1h-3zM16 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h2v1h-2zM18 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM6 8h3v1h-3zM10 8h2v1h-2zM15 8h1v1h-1zM17 8h1v1h-1zM22 8h2v1h-2zM25 8h1v1h-1zM31 8h2v1h-2zM5 9h1v1h-1zM7 9h3v1h-3zM14 9h3v1h-3zM18 9h3v1h-3zM22 9h2v1h-2zM28 9h4v1h-4zM0 10h1v1h-1zM2 10h3v1h-3zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM30 10h1v1h-1zM0 11h4v1h-4zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM25 11h1v1h-1zM27 11h4v1h-4zM32 11h1v1h-1zM1 12h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM17 12h2v1h-2zM20 12h2v1h-2zM23 12h1v1h-1zM26 12h1v1h-1zM1 13h1v1h-1zM3 13h3v1h-3zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h4v1h-4zM21 13h1v1h-1zM25 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM0 14h5v1h-5zM6 14h1v1h-1zM10 14h3v1h-3zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM29 14h1v1h-1zM31 14h1v1h-1zM0 15h3v1h-3zM5 15h1v1h-1zM7 15h3v1h-3zM14 15h2v1h-2zM18 15h1v1h-1zM22 15h4v1h-4zM27 15h4v1h-4zM32 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h5v1h-5zM18 16h2v1h-2zM22 16h1v1h-1zM24 16h2v1h-2zM27 16h2v1h-2zM32 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM13 17h2v1h-2zM16 17h6v1h-6zM23 17h1v1h-1zM25 17h2v1h-2zM29 17h2v1h-2zM32 17h1v1h-1zM1 18h2v1h-2zM4 18h3v1h-3zM9 18h2v1h-2zM15 18h2v1h-2zM18 18h2v1h-2zM21 18h1v1h-1zM23 18h1v1h-1zM26 18h2v1h-2zM29 18h2v1h-2zM32 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM17 19h4v1h-4zM22 19h1v1h-1zM24 19h1v1h-1zM28 19h4v1h-4zM5 20h2v1h-2zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h3v1h-3zM25 20h1v1h-1zM27 20h3v1h-3zM32 20h1v1h-1zM0 21h1v1h-1zM4 21h2v1h-2zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h2v1h-2zM15 21h4v1h-4zM26 21h3v1h-3zM30 21h1v1h-1zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h7v1h-7zM14 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM22 23h2v1h-2zM27 23h1v1h-1zM29 23h4v1h-4zM0 24h3v1h-3zM4 24h3v1h-3zM9 24h4v1h-4zM14 24h1v1h-1zM19 24h2v1h-2zM22 24h1v1h-1zM24 24h6v1h-6zM31 24h1v1h-1zM8 25h1v1h-1zM11 25h2v1h-2zM14 25h1v1h-1zM16 25h5v1h-5zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM12 26h2v1h-2zM15 26h4v1h-4zM20 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h2v1h-2zM15 27h1v1h-1zM17 27h4v1h-4zM22 27h3v1h-3zM28 27h4v1h-4zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM10 28h3v1h-3zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h3v1h-3zM24 28h6v1h-6zM31 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h4v1h-4zM15 29h1v1h-1zM17 29h2v1h-2zM20 29h2v1h-2zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM13 30h3v1h-3zM19 30h1v1h-1zM25 30h1v1h-1zM27 30h2v1h-2zM31 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h6v1h-6zM15 31h2v1h-2zM24 31h1v1h-1zM27 31h4v1h-4zM0 32h7v1h-7zM11 32h1v1h-1zM14 32h1v1h-1zM16 32h3v1h-3zM22 32h4v1h-4zM27 32h1v1h-1zM31 32h1v1h-1z"};
 window.DECK = [
@@ -103,15 +103,18 @@ window.DECK = [
     ["hostinger", "Hostinger", "도메인 · tnieping.com"],
     ["github", "GitHub", "코드 보관·협업"],
   ] },
-  { t: "pwa", k: "05 · 기술은 살짝", title: "앱 스토어 없이 설치돼요", lead: "우리 서비스는 PWA(웹 앱) 방식이에요 — 웹사이트인데 폰에 설치하면 앱처럼 쓸 수 있어요", what: [
-    ["홈 화면에 아이콘이 생겨요", "주소창 없이 앱처럼 꽉 찬 화면으로 열려요"],
-    ["알림과 아이콘 숫자가 와요", "질문이 오거나 댓글이 달리면 폰 알림, 안 읽은 수는 아이콘 위 숫자로"],
-    ["업데이트는 자동이에요", "접속하면 늘 최신 버전이라 다시 설치할 일이 없어요"],
-  ], how: [
-    ["안드로이드", "크롬으로 열고 마이페이지 «홈 화면에 추가» 카드의 설치 버튼을 누르면 끝이에요"],
-    ["아이폰", "사파리로 열고 공유 버튼 → «홈 화면에 추가». 알림은 이렇게 설치한 앱에서만 와요"],
-    ["카카오톡에서 열었다면", "카톡 안에서는 설치가 안 돼요. «Safari/Chrome로 열기»를 먼저 눌러 주세요"],
-  ], foot: "만든 방법: 설치 정보 파일(manifest) + 알림 담당 프로그램(서비스 워커)" },
+  { t: "pwa", k: "05 · 기술은 살짝", title: "앱 스토어 없이 설치돼요", lead: "우리 서비스는 PWA(웹 앱) 방식이에요 — 웹사이트인데 폰에 설치하면 앱처럼 쓸 수 있어요",
+    phone: { time: "9:30", app: "HR T | 니핑", when: "지금", msg: "미드핑이 오늘의 질문을 던졌어요", badge: "5" },
+    what: [
+      ["홈 화면에 아이콘이 생겨요", "누르면 주소창 없이 앱처럼 꽉 찬 화면으로 열려요"],
+      ["폰 맨 위에 알림이 떠요", "질문이 오거나 댓글이 달리면 알림바에 내려와요"],
+      ["아이콘 위에 숫자가 떠요", "안 읽은 알림 수가 아이콘 오른쪽 위에 보여요"],
+    ], upd: ["업데이트는 자동이에요", "접속하면 늘 최신 버전이에요"],
+    how: [
+      ["android", "안드로이드", "크롬으로 열고 마이페이지 «홈 화면에 추가» 카드의 설치 버튼을 누르면 끝이에요"],
+      ["apple", "아이폰", "사파리로 열고 공유 버튼 → «홈 화면에 추가». 알림은 이렇게 설치한 앱에서만 와요"],
+      ["kakaotalk", "카카오톡에서 열었다면", "카톡 안에서는 설치가 안 돼요. «Safari/Chrome로 열기»를 먼저 눌러 주세요"],
+    ], foot: "만든 방법: 설치 정보 파일(manifest) + 알림 담당 프로그램(서비스 워커)" },
   { t: "erd", k: "05 · 기술은 살짝", title: "SQL 테이블은 이렇게 이어져 있어요", lead: "테이블끼리는 번호(id)로 이어져요 — PK·FK·UQ 에 마우스를 올려 보고, pw_hash 를 눌러 보세요" },
   { t: "wish", k: "06 · 인살롱에 바라는 점", title: "가장 바라는 한 가지", lead: "조마다, 기수마다 기숙사처럼 자기 앱을 갖고 — 그 이야기가 인살롱으로 이어졌으면 해요", flow: ["조·기수별 베이스 앱", "조건을 채운 글을 미드핑이 요약", "인살롱 SQL 주소로 전송", "원티드 AI·실무진이 확인 후 업로드"], opts: [
     ["기숙사처럼 조·기수별 베이스 앱", "조나 기수마다 같은 틀의 앱을 만들어 두고, 정해 둔 조건(의견이 모이고 정리가 끝난 글)을 채운 글만 요약해요. 해리포터의 기숙사처럼 조마다 색과 이야기가 쌓여요"],

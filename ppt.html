@@ -213,6 +213,14 @@
   .out li { padding: calc(var(--u) * .9) calc(var(--u) * 1.2); border-radius: calc(var(--u) * 1.1); background: var(--lavender-tint); }
   .out b { display: block; font-size: calc(var(--u) * 1.4); font-weight: 800; }
   .out span { display: block; font-size: calc(var(--u) * 1.05); color: var(--ink-soft); line-height: 1.45; }
+  .bx__h { display: flex; align-items: center; gap: calc(var(--u) * .9); }
+  .pic { flex: none; display: grid; place-items: center; width: calc(var(--u) * 2.9); height: calc(var(--u) * 2.9); border-radius: calc(var(--u) * .9); background: var(--lavender-tint); color: var(--pink-ink); }
+  .pic svg { width: 60%; height: 60%; display: block; }
+  .pic--b { color: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  .pic--b svg { width: 62%; height: 62%; }
+  .out li { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+  .out li .pic { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); background: #fff; }
+  .out li .pic--b { background: initial; }
   /* 표 관계도(erd): 표 카드 + 번호로 이어지는 선(선은 스크립트가 그린다) */
   .er { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(var(--u) * 3.4) calc(var(--u) * 4.2); }
   .er svg { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -445,13 +453,18 @@
       const a = `<p class="ac__me">${esc(s.q)}</p><div class="ac__ai">${s.a.map((b) => b.h ? `<p><b>${esc(b.h)}</b></p>` : b.ol ? `<ol>${b.ol.map((x) => `<li>${chip(x)}</li>`).join("")}</ol>` : `<p>${chip(b.p)}</p>`).join("")}</div><div class="ac__fade"></div>`;
       return `<section class="sl ac"><div class="ac__l"><header class="sl__h">${s.k ? `<span class="sl__k">${esc(s.k)}</span>` : ""}<h2 class="sl__t">${title(s.title)}</h2></header><ul class="ac__p">${li(s.pts, (t) => `<li>${esc(t)}</li>`)}</ul></div><div class="ac__r"><div class="ac__c">${shell(q)}<p class="ac__n">${esc(s.caps[0])}</p></div><span class="ac__a" aria-hidden="true">→</span><div class="ac__c">${shell(a)}<p class="ac__n">${esc(s.caps[1])}</p></div></div></section>`;
     },
-    arch: (s) => sec(s, `<div class="a3"><div class="a3__t">
-      <div class="tier"><div class="tier__l"><em>TIER 1</em><b>화면</b></div><div class="tier__b"><div class="bx"><b>폰 · 브라우저 (PWA)</b><span>HTML + 바닐라 JS, 홈 화면에 추가하면 앱처럼 열려요</span></div><div class="bx"><b>서비스 워커</b><span>폰 알림 받기 · 앱 아이콘에 새 소식 숫자</span></div></div></div>
+    arch: (s) => {
+      // 카드마다 그림 하나: 브랜드가 있으면 그 마크(DECK_LOGOS), 없으면 단색 선 그림
+      const S = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const PIC = { phone: S('<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/>'), bell: S('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'), clock: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), cloud: S('<path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.2 4.2 0 0 1 .5 8.5z"/>'), send: S('<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>'), mail: S('<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4 7.5 8 6 8-6"/>'), sheet: S('<rect x="4" y="3.5" width="16" height="17" rx="2.2"/><path d="M4 9.5h16M4 15h16M10 9.5v11"/>') };
+      const ic = (k) => { const l = (window.DECK_LOGOS || {})[k]; return l ? `<i class="pic pic--b" style="background:${l.bg}">${l.svg}</i>` : `<i class="pic">${PIC[k] || ""}</i>`; };
+      return sec(s, `<div class="a3"><div class="a3__t">
+      <div class="tier"><div class="tier__l"><em>TIER 1</em><b>화면</b></div><div class="tier__b"><div class="bx"><div class="bx__h">${ic("phone")}<b>폰 · 브라우저 (PWA)</b></div><span>HTML + 바닐라 JS, 홈 화면에 추가하면 앱처럼 열려요</span></div><div class="bx"><div class="bx__h">${ic("bell")}<b>서비스 워커</b></div><span>폰 알림 받기 · 앱 아이콘에 새 소식 숫자</span></div></div></div>
       <div class="a3__a"><span>▼ 요청</span><span>▲ 응답</span></div>
-      <div class="tier t2"><div class="tier__l"><em>TIER 2</em><b>서버</b></div><div class="tier__b"><div class="bx"><b>Cloudflare</b><span>도메인 tnieping.com 앞단에서 주소(DNS)·HTTPS 보안</span></div><div class="bx"><b>Vercel</b><span>정적 페이지 + API 함수 (필요할 때만 실행)</span></div><div class="bx"><b>크론</b><span>평일 아침 질문 · 5분마다 정리</span></div></div></div>
+      <div class="tier t2"><div class="tier__l"><em>TIER 2</em><b>서버</b></div><div class="tier__b"><div class="bx"><div class="bx__h">${ic("cloudflare")}<b>Cloudflare</b></div><span>도메인 tnieping.com 앞단에서 주소(DNS)·HTTPS 보안</span></div><div class="bx"><div class="bx__h">${ic("vercel")}<b>Vercel</b></div><span>정적 페이지 + API 함수 (필요할 때만 실행)</span></div><div class="bx"><div class="bx__h">${ic("clock")}<b>크론</b></div><span>평일 아침 질문 · 5분마다 정리</span></div></div></div>
       <div class="a3__a"><span>▼ 읽고 쓰기</span><span>▲ 결과</span></div>
-      <div class="tier t3"><div class="tier__l"><em>TIER 3</em><b>저장소</b></div><div class="tier__b"><div class="bx"><b>TiDB Cloud</b><span>글·댓글·계정 SQL 테이블 (MySQL 호환, 도쿄)</span></div><div class="bx"><b>Cloudflare R2</b><span>사진·동영상·PDF 비공개 보관 — 큰 파일은 브라우저가 서명 주소로 직접 올려요</span></div></div></div>
-    </div><aside class="out"><h4>바깥 서비스</h4><ul><li><b>Claude</b><span>미드핑의 글·AI 도우미</span></li><li><b>웹 푸시</b><span>폰 알림</span></li><li><b>Gmail</b><span>인증번호 메일</span></li><li><b>구글 시트</b><span>HR 일력 원고</span></li></ul></aside></div>`, " dn"),
+      <div class="tier t3"><div class="tier__l"><em>TIER 3</em><b>저장소</b></div><div class="tier__b"><div class="bx"><div class="bx__h">${ic("tidb")}<b>TiDB Cloud</b></div><span>글·댓글·계정 SQL 테이블 (MySQL 호환, 도쿄)</span></div><div class="bx"><div class="bx__h">${ic("cloud")}<b>Cloudflare R2</b></div><span>사진·동영상·PDF 비공개 보관 — 큰 파일은 브라우저가 서명 주소로 직접 올려요</span></div></div></div>
+    </div><aside class="out"><h4>바깥 서비스</h4><ul><li>${ic("claude")}<div><b>Claude</b><span>미드핑의 글·AI 도우미</span></div></li><li>${ic("send")}<div><b>웹 푸시</b><span>폰 알림</span></div></li><li>${ic("mail")}<div><b>Gmail</b><span>인증번호 메일</span></div></li><li>${ic("sheet")}<div><b>구글 시트</b><span>HR 일력 원고</span></div></li></ul></aside></div>`, " dn"); },
     // 표 관계도(크랙 발표의 «Database Architecture» 장처럼): 가운데 users, 나머지는 users·posts·comments 의 번호로 이어진다. 선은 아래 drawER 가 긋는다.
     erd: (s) => sec(s, `<div class="er"><svg aria-hidden="true"></svg>
       ${TB("invites", [["code", "UQ"], ["created_by", "FK"], ["used_by", "FK"]])}

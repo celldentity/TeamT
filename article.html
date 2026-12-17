@@ -61,6 +61,7 @@
     const $ = (s) => document.querySelector(s), qs = new URLSearchParams(location.search);
     let id = Number(qs.get("id")) || 0, pOid = qs.get("p") || "";   // pOid: 방금 쓴 글(아직 저장 중) — 편지함(outbox)의 번호
     let data = null, base = null, replying = 0, editing = 0;
+    if (id && TT.feed.seenGet(me.id) !== null) TT.feed.seenAdd(me.id, [id]);   // 피드 탭의 «새 글» 숫자: 글을 열면 본 것(이 기기에서 처음이면 목록에서 기준을 잡는다)
     $("#cmWho").innerHTML = TT.chip(me);
     const fail = (m) => { $("#post").innerHTML = ""; $("#cmSec").hidden = true; $("#gone").hidden = false; $("#gone").textContent = m; };
 

@@ -73,17 +73,38 @@
   .tz__i svg { width: 58%; height: 58%; display: block; }
   .tz b { font-size: calc(var(--u) * 1.7); font-weight: 800; }
   .tz span { font-size: calc(var(--u) * 1.15); color: var(--ink-soft); line-height: 1.45; word-break: keep-all; }
-  /* PWA 설명(pwa): 왼쪽 «뭐예요», 오른쪽 «설치하는 법» 세 칸 */
-  .pw { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1.4); }
-  .pw__w { display: grid; gap: calc(var(--u) * 1); align-content: start; }
-  .pw__w li, .pw__h li { padding: calc(var(--u) * 1.2) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 1.8); background: var(--blush); }
-  .pw__w li:nth-child(2) { background: var(--lavender-tint); }
+  /* PWA 설명(pwa): 왼쪽 «폰 그림 + 폰에서 어떻게 보이는지», 오른쪽 «설치하는 법» 세 칸(OS 마크 타일). 폰 안은 u 단위로 직접 그린 그림 */
+  .pw { display: grid; grid-template-columns: 1.08fr 1fr; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1.4); }
+  .pw__l { display: flex; align-items: flex-start; gap: calc(var(--u) * 1.6); }
+  .pw__ph.ph { flex: none; }
+  .pw__ph .ph__s { width: calc(var(--u) * 13.6); height: calc(var(--u) * 29.4); background: linear-gradient(170deg, #d9cdf7, #f9d3e6 62%, #fbe6ef); }
+  .pw__st { position: absolute; left: calc(var(--u) * 1.3); right: calc(var(--u) * 1.3); top: calc(var(--u) * .7); display: flex; justify-content: space-between; font-size: calc(var(--u) * .95); font-weight: 800; }
+  .pw__nt { position: absolute; left: calc(var(--u) * .8); right: calc(var(--u) * .8); top: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * .6); padding: calc(var(--u) * .7); border-radius: calc(var(--u) * 1.2); background: rgb(255 255 255 / .94); box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1) rgb(87 74 140 / .25); }
+  .pw__nt img { flex: none; width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: calc(var(--u) * .55); }
+  .pw__nt div { min-width: 0; font-size: calc(var(--u) * .85); line-height: 1.35; }
+  .pw__nt b { display: flex; justify-content: space-between; font-size: calc(var(--u) * .85); font-weight: 800; }
+  .pw__nt b em { font-style: normal; font-weight: 500; color: var(--ink-soft); }
+  .pw__nt span { display: block; color: var(--ink); word-break: keep-all; }
+  .pw__gr { position: absolute; left: calc(var(--u) * 1); right: calc(var(--u) * 1); top: calc(var(--u) * 9.4); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1.6) calc(var(--u) * .4); justify-items: center; }
+  .pw__ic { position: relative; width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border-radius: calc(var(--u) * .7); }
+  .pw__ic img { display: block; width: 100%; height: 100%; border-radius: calc(var(--u) * .7); box-shadow: 0 calc(var(--u) * .2) calc(var(--u) * .6) rgb(87 74 140 / .3); }
+  .pw__bd { position: absolute; top: calc(var(--u) * -.55); right: calc(var(--u) * -.55); display: grid; place-items: center; min-width: calc(var(--u) * 1.35); height: calc(var(--u) * 1.35); padding: 0 calc(var(--u) * .3); border-radius: 99px; background: #ff3b30; color: #fff; font-size: calc(var(--u) * .85); font-weight: 800; box-shadow: 0 0 0 calc(var(--u) * .15) #fff; }
+  .pw__dk { position: absolute; left: calc(var(--u) * .8); right: calc(var(--u) * .8); bottom: calc(var(--u) * .9); display: flex; justify-content: space-around; align-items: center; height: calc(var(--u) * 3.6); border-radius: calc(var(--u) * 1.3); background: rgb(255 255 255 / .42); }
+  .pw__dk i { width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: calc(var(--u) * .65); background: rgb(255 255 255 / .75); }
+  .pw__pin { position: absolute; z-index: 2; width: calc(var(--u) * 1.5); height: calc(var(--u) * 1.5); border-radius: 50%; background: var(--ink); color: #fff; font-size: calc(var(--u) * .95); font-style: normal; font-weight: 800; line-height: calc(var(--u) * 1.5); text-align: center; box-shadow: 0 0 0 calc(var(--u) * .2) #fff; }
+  .pw__w { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; gap: calc(var(--u) * .6); }
+  .pw__w li { display: flex; align-items: flex-start; gap: calc(var(--u) * 1); padding: calc(var(--u) * .8) calc(var(--u) * 1.2); border-radius: calc(var(--u) * 1.6); background: var(--blush); }
+  .pw__w li:nth-child(even) { background: var(--lavender-tint); }
   .pw__h { display: grid; gap: calc(var(--u) * 1); align-content: start; }
-  .pw__h li { display: flex; align-items: center; gap: calc(var(--u) * 1.6); background: var(--lavender-tint); }
+  .pw__h li { display: flex; align-items: center; gap: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1.8); background: var(--lavender-tint); }
   .pw__h li:nth-child(2) { background: var(--blush); }
-  .pw__w b, .pw__h b { display: block; font-size: calc(var(--u) * 1.8); font-weight: 800; line-height: 1.3; }
-  .pw__w span, .pw__h span { display: block; margin-top: calc(var(--u) * .3); font-size: calc(var(--u) * 1.25); color: var(--ink-soft); line-height: 1.55; word-break: keep-all; }
-  .pw__n { flex: none; display: grid; place-items: center; width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; background: #fff; color: var(--pink-ink); font-size: calc(var(--u) * 1.7); font-weight: 800; }
+  .pw__w b, .pw__h b { display: block; font-size: calc(var(--u) * 1.6); font-weight: 800; line-height: 1.3; }
+  .pw__w span, .pw__h span { display: block; margin-top: calc(var(--u) * .25); font-size: calc(var(--u) * 1.1); color: var(--ink-soft); line-height: 1.5; word-break: keep-all; }
+  .pw__h b { font-size: calc(var(--u) * 1.75); } .pw__h span { font-size: calc(var(--u) * 1.2); }
+  .pw__n { flex: none; display: grid; place-items: center; width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); border-radius: 50%; background: var(--ink); color: #fff; font-size: calc(var(--u) * 1.4); font-style: normal; font-weight: 800; }
+  .pw__w li.u .pw__n { background: #fff; color: var(--pink-ink); }
+  .pw__i { flex: none; display: grid; place-items: center; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); overflow: hidden; border-radius: calc(var(--u) * 1.3); box-shadow: inset 0 0 0 1px rgb(23 23 25 / .08), 0 calc(var(--u) * .3) calc(var(--u) * .9) rgb(23 23 25 / .12); }
+  .pw__i svg { display: block; width: 56%; height: 56%; } .pw__i.full svg { width: 100%; height: 100%; }
   /* 가입 QR(끝 장): 흰 카드 안에 QR, 아래에 날짜 */
   .cover__q { position: absolute; z-index: 1; right: calc(var(--u) * 9); top: 50%; display: grid; justify-items: center; gap: calc(var(--u) * 1); width: calc(var(--u) * 27); padding: calc(var(--u) * 1.8); transform: translateY(-50%); border-radius: calc(var(--u) * 2.4); background: #fff; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgb(231 127 176 / .35); }
   .cover__q svg { display: block; width: 100%; height: auto; }
@@ -393,7 +414,9 @@
   const TB = (name, rows, cls = "") => `<div class="tb ${cls}" data-t="${name}"><h4>${name}</h4><ul>${li(rows, ([f, tag]) => `<li data-f="${name}.${f}"${tag === "PK" || tag === "FK" ? " data-r" : ""}${name === "users" && f === "pw_hash" ? " data-open" : ""}${tag === "해시" ? ' class="hash"' : ""}><span>${f}</span>${tag ? `<em>${tag}</em>` : ""}</li>`)}</ul></div>`;
   const draw = {
     cover: (s) => `<section class="sl cover"><img class="cover__m" src="/assets/icons/icon-v3-512.png" alt=""><h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${esc(s.sub)}</p><p class="cover__f">${esc(s.foot)}</p></section>`,
-    pwa: (s) => sec(s, `<div class="pw"><ul class="pw__w">${li(s.what, ([b, d]) => `<li><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ul><ul class="pw__h">${li(s.how, ([b, d], k) => `<li><div class="pw__n">${k + 1}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul></div><p class="ask__f">${esc(s.foot)}</p>`, " dn"),
+    // PWA 설명: 왼쪽 = 폰 그림(① 홈 화면 아이콘 ② 맨 위 알림바 ③ 아이콘 오른쪽 위 숫자) + 설명 줄, 오른쪽 = 설치하는 법(OS·앱 마크 타일 + 설명)
+    pwa: (s) => { const lg = (k) => window.DECK_LOGOS[k] || {}, ph = s.phone, fill = ["#f6c9de", "#cfe6f4", "#fde0c6", "#d7ccf4", "#c9ead7", "#f8cfe1", "#e3dcf9"];
+      return sec(s, `<div class="pw"><div class="pw__l"><div class="ph pw__ph"><div class="ph__s"><div class="pw__st"><span>${esc(ph.time)}</span><span>5G ▮▮▮</span></div><div class="pw__nt"><img src="/assets/icons/icon-v3-192.png" alt=""><div><b>${esc(ph.app)}<em>${esc(ph.when)}</em></b><span>${esc(ph.msg)}</span></div></div><div class="pw__gr"><div class="pw__ic"><img src="/assets/icons/icon-v3-192.png" alt=""><span class="pw__bd">${esc(ph.badge)}</span></div>${fill.map((c) => `<div class="pw__ic" style="background:${c}"></div>`).join("")}</div><div class="pw__dk"><i></i><i></i><i></i><i></i></div><i class="pw__pin" style="left:calc(var(--u) * 1.5);top:calc(var(--u) * 12.3)">1</i><i class="pw__pin" style="right:calc(var(--u) * .6);top:calc(var(--u) * 1.9)">2</i><i class="pw__pin" style="left:calc(var(--u) * 5);top:calc(var(--u) * 7.9)">3</i></div></div><ul class="pw__w">${li(s.what, ([b, d], k) => `<li><i class="pw__n">${k + 1}</i><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}<li class="u"><i class="pw__n">↻</i><div><b>${esc(s.upd[0])}</b><span>${esc(s.upd[1])}</span></div></li></ul></div><ul class="pw__h">${li(s.how, ([m, b, d]) => `<li><div class="pw__i${lg(m).full ? " full" : ""}" style="background:${lg(m).bg}" aria-hidden="true">${lg(m).svg || ""}</div><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`)}</ul></div><p class="ask__f">${esc(s.foot)}</p>`, " dn"); },
     end: (s) => `<section class="sl cover">${s.qr ? qrCard(s.qr === "작은") : '<img class="cover__m" src="/assets/icons/icon-v3-512.png" alt="">'}<h1 class="cover__t">${title(s.title)}</h1><p class="cover__s">${title(s.sub)}</p>${s.qna ? `<ul class="qa">${li(s.qna, (q) => `<li>${esc(q)}</li>`)}</ul><p class="qf">${esc(s.foot)}</p>` : ""}${s.ticket ? `<p class="tk"><b>${esc(s.ticket[0])}</b><span>${esc(s.ticket[1])}</span></p>` : ""}</section>`,
     agenda: (s) => sec(s, `<ol class="ag">${li(s.items, ([b, d], k) => `<li><span class="ag__n">${k + 1}</span><b>${esc(b)}</b><span>${esc(d)}</span></li>`)}</ol>`),
     team: (s) => sec(s, `<div class="tc">${tcs.cards.map((c) => `<div class="tc__w"><button type="button" class="tc__c" aria-label="${esc(c.name)} — 눌러서 회사·담당 보기"><span class="tc__v" style="background-image:url('${esc(c.img)}')"></span><span class="tc__b"><h3>${esc(c.company)}</h3>${c.team ? `<em>${esc(c.team)}</em>` : ""}<p>${esc(c.intro)}</p><span class="tc__g">${(c.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</span></span></button><p class="tc__n">${esc(c.name)}</p></div>`).join("")}</div><p class="tc__h">카드를 눌러 보세요</p>`),

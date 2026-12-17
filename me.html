@@ -131,6 +131,27 @@
   <ul class="invs" id="invs"></ul>
   </div>
 </div>
+<div class="sh" id="sh-inq" role="dialog" aria-modal="true" aria-labelledby="sh-inq-t" hidden>
+  <div class="sh__box">
+    <div class="sh__head"><h2 class="sh__t" id="sh-inq-t">문의하기</h2><button class="sh__x" type="button" data-x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="sec__lead">궁금한 것, 불편한 점, 바라는 점을 편하게 남겨 주세요. 운영자가 확인해요.</p>
+  <form class="form" id="inqForm" novalidate>
+    <label class="field">문의 내용 <small id="inqCnt">0 / 1000</small>
+      <textarea class="ta" name="body" id="inqBody" maxlength="1000" rows="5" placeholder="무엇이 궁금하신가요?"></textarea>
+    </label>
+    <p class="msg" id="inqMsg" role="status"></p>
+    <button class="btn btn--block" type="submit" id="inqBtn">문의 보내기</button>
+  </form>
+  <h3 class="inq__h">내가 보낸 문의</h3>
+  <ul class="inq" id="inqMine"></ul>
+  <div id="inqAdmin" hidden>
+    <button class="more" type="button" id="inqAllBtn" aria-expanded="false" aria-controls="inqAll">받은 문의 · 사람별 <span id="inqAllN"></span>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="inq__all" id="inqAll" hidden></div>
+  </div>
+  </div>
+</div>
 <div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="cropTitle" hidden>
   <div class="crop__sheet">
     <h2 class="crop__title" id="cropTitle">사진 자르기</h2>
@@ -170,6 +191,7 @@
         tile("tInv", IC.mail, "초대장", "새 팀원 초대하기", 0) +
         tile("tProf", IC.edit, "정보 변경", "닉네임·한 줄 소개", 0) +
         (user.presenter ? tile("tMin", IC.mic, "회의록", a.minutes ? `새 회의록 ${a.minutes}개` : "회의 요약·전사", a.minutes, "a", "/minutes", "tile--prem") : "") +
+        tile("tInq", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5A1.5 1.5 0 0 1 3.5 15.500V7A1.5 1.5 0 0 1 5 5.500zM9.500 10h5M9.500 13h3"/></svg>', "문의하기", user.admin ? "받은 문의 확인" : "궁금한 것 남기기", 0) +
         tile("tOut", IC.out, "로그아웃", "이 기기에서 나가기", 0, "button", "", "tile--out");
     }
     // 창(정보 변경·알림·초대장): 누르면 아래에서 올라오고, 바깥·✕·Esc 로 닫는다
@@ -178,8 +200,35 @@
     function shOpen(id) { shFrom = document.activeElement; shEl = $("#" + id); shEl.hidden = false; document.body.style.overflow = "hidden"; document.addEventListener("keydown", onSh); shEl.querySelector(".sh__x").focus(); }
     function shClose() { if (!shEl) return; shEl.hidden = true; shEl = null; document.body.style.overflow = ""; document.removeEventListener("keydown", onSh); shFrom?.focus?.(); }
     document.querySelectorAll(".sh").forEach((el) => el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-x]")) shClose(); }));
-    const SHEET = { tPush: "sh-push", tInv: "sh-inv", tProf: "sh-prof" };
-    tilesEl.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (!t) return; if (t.id === "tOut") TT.askLogout(); else if (SHEET[t.id]) shOpen(SHEET[t.id]); });
+    const SHEET = { tPush: "sh-push", tInv: "sh-inv", tProf: "sh-prof", tInq: "sh-inq" };
+    tilesEl.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (!t) return; if (t.id === "tOut") TT.askLogout(); else if (SHEET[t.id]) { shOpen(SHEET[t.id]); if (t.id === "tInq") loadInq(); } });
+
+    // 문의하기 — 보내면 목록에 «보내는 중»으로 먼저 보이고 뒤에서 저장한다. 운영자는 «받은 문의»를 사람별로(접어 둠) 본다.
+    const inqLi = (i, state) => `<li class="inq__i"><p>${TT.esc(i.body)}</p><time>${state || TT.when(i.createdAt)}</time></li>`;
+    async function loadInq() {
+      try {
+        const r = await TT.call("/api/inquiries");
+        $("#inqMine").innerHTML = r.items.length ? r.items.map((i) => inqLi(i)).join("") : `<li class="inq__none">아직 보낸 문의가 없어요.</li>`;
+        if (!user.admin) return;
+        $("#inqAdmin").hidden = false;
+        const a = await TT.call("/api/inquiries?all=1"), by = new Map();
+        a.items.forEach((i) => { if (!by.has(i.user.id)) by.set(i.user.id, { u: i.user, list: [] }); by.get(i.user.id).list.push(i); });
+        $("#inqAllN").textContent = a.items.length ? `${by.size}명 · ${a.items.length}건` : "";
+        $("#inqAll").innerHTML = a.items.length ? [...by.values()].map((g) => `<details class="inq__p"><summary>${TT.chip(g.u)}<span>${g.list.length}건 · ${TT.when(g.list[0].createdAt)}</span></summary><ul class="inq">${g.list.map((i) => inqLi(i)).join("")}</ul></details>`).join("") : `<p class="inq__none">아직 받은 문의가 없어요.</p>`;
+      } catch (x) { $("#inqMsg").className = "msg msg--err"; $("#inqMsg").textContent = x.message; }
+    }
+    $("#inqBody").addEventListener("input", (e) => { $("#inqCnt").textContent = `${e.target.value.length} / 1000`; });
+    $("#inqAllBtn").addEventListener("click", () => { const el = $("#inqAll"); el.hidden = !el.hidden; $("#inqAllBtn").setAttribute("aria-expanded", String(!el.hidden)); });
+    $("#inqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ta = $("#inqBody"), msg = $("#inqMsg"), body = ta.value.trim(); msg.className = "msg"; msg.textContent = "";
+      if (body.length < 2) { msg.className = "msg msg--err"; msg.textContent = "문의 내용을 적어 주세요."; return; }
+      const none = $("#inqMine .inq__none"); if (none) none.remove();
+      $("#inqMine").insertAdjacentHTML("afterbegin", inqLi({ body }, "보내는 중…")); const row = $("#inqMine").firstElementChild;
+      ta.value = ""; $("#inqCnt").textContent = "0 / 1000";
+      try { await TT.call("/api/inquiries", "POST", { body }); row.querySelector("time").textContent = "방금"; msg.className = "msg msg--ok"; msg.textContent = "보냈어요. 운영자가 확인해요."; if (user.admin) loadInq(); }
+      catch (x) { row.remove(); ta.value = body; $("#inqCnt").textContent = `${body.length} / 1000`; msg.className = "msg msg--err"; msg.textContent = x.message; }
+    });
     // 발표 카드의 «새 소식»은 눌러서 열어 보지 않아도, 카드가 화면에 2.5초쯤 보였으면 본 것으로 친다(예전엔 발표를 열어야만 사라져서 계속 남아 있었다).
     let deckWatch = null, deckT = 0;
     function watchDeck() {

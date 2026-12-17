@@ -18,7 +18,15 @@ const r2 = () => (s3 ??= new S3Client({
   credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
 }));
 
-const json = (res, code, obj) => { res.statusCode = code; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(obj)); };
+const json = (res, code, obj) => {
+  const send = () => { res.statusCode = code; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(obj)); };
+  // 서버 오류(5xx)는 운영자에게 바로 알린다(운영 환경만, 같은 주소는 하루 한 번). 서버리스는 응답 뒤 작업이 끊길 수 있어 응답을 잠깐(최대 2.5초) 미루고 알림을 끝낸다.
+  if (code >= 500 && process.env.VERCEL_ENV === "production") {
+    const path = String((res.req && res.req.url) || "").split("?")[0], who = `${(res.req && res.req.method) || ""} ${path} → ${code}`;
+    return void Promise.race([require("./_notice").alertOperator(`err:${path.replace(/[^a-z0-9]/gi, "").slice(0, 16)}`, "서버 오류가 났어요", who), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}).then(send);
+  }
+  send();
+};
 // 상태를 바꾸는 요청은 JSON 만 받는다 — 다른 사이트의 <form> 전송(CSRF)을 막는 두 번째 방어선(첫째는 SameSite=Lax).
 const isJson = (req) => /^application\/json/i.test(req.headers["content-type"] || "");
 const readBody = (req) => (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {});

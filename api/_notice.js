@@ -46,4 +46,9 @@ async function notifyOperator(db, { kind, title, body = "", url = "/notification
   return { made: true, push: sent };
 }
 
-module.exports = { notifyOperator, domainExpiry, text, kstDay, days, monthBefore, DOMAIN };
+// 오류를 운영자에게 알린다(앱 안 알림 + 폰 푸시, 같은 kind 는 하루 한 번). 알리는 일이 실패해도 원래 일에는 영향이 없다.
+async function alertOperator(kind, title, body = "") {
+  try { return await notifyOperator(require("./_lib").db(), { kind, title, body, url: "/notifications", tag: "ops-error" }); } catch (e) { console.error("alertOperator", e.message); return { error: e.message }; }
+}
+
+module.exports = { alertOperator, notifyOperator, domainExpiry, text, kstDay, days, monthBefore, DOMAIN };

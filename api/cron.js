@@ -36,6 +36,9 @@ module.exports = async (req, res) => {
       // 오늘의 질문에 지목됐는데 하루가 지나도 답하지 않은 사람(알림을 켠 사람)에게 하루 한 번·일주일 알림, 다 끝나도 안 답하면 그 글 삭제(api/_remind.js)
       try { out.remind = await require("./_remind").tick(db); } catch (e) { out.remind = { error: e.message }; console.error("remind", e); }
       if (Date.now() - t0 < 50000) { try { out.react = await require("./_reactor").tick(db); } catch (e) { out.react = { error: e.message }; console.error("react", e); } }
+      // 일부 작업이 실패해도 크론 자체는 200 이라 눈에 안 띈다 — 운영자에게 하루 한 번 알린다
+      const bad = [out.card === "실패" && "일력 카드", out.remind && out.remind.error && "독촉 알림: " + out.remind.error, out.react && out.react.error && "미드핑 반응: " + out.react.error].filter(Boolean);
+      if (bad.length) await require("./_notice").alertOperator("err:cron-wrap", "정기 작업이 실패했어요", bad.join(" / ").slice(0, 280));
       await log(out);
       return L.json(res, 200, out);
     }
@@ -48,6 +51,7 @@ module.exports = async (req, res) => {
       let out;
       try { out = await require("./_ilrsheet").sync(db, { apply: true }); } catch (e) { out = { error: String(e.message).slice(0, 200) }; console.error("ilryeok sync", e.message); }
       if (out.skip) return L.json(res, 200, out);
+      if (out.error) await require("./_notice").alertOperator("err:cron-sheet", "일력 시트 동기화가 실패했어요", String(out.error).slice(0, 200));
       if (out.error || out.added || out.updated || (out.errors && out.errors.length)) await log(out);
       return L.json(res, 200, out);
     }

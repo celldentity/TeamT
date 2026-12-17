@@ -134,21 +134,22 @@
 <div class="sh" id="sh-inq" role="dialog" aria-modal="true" aria-labelledby="sh-inq-t" hidden>
   <div class="sh__box">
     <div class="sh__head"><h2 class="sh__t" id="sh-inq-t">문의하기</h2><button class="sh__x" type="button" data-x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="sec__lead">궁금한 것, 불편한 점, 바라는 점을 편하게 남겨 주세요. 운영자가 확인해요.</p>
-  <form class="form" id="inqForm" novalidate>
-    <label class="field">문의 내용 <small id="inqCnt">0 / 1000</small>
-      <textarea class="ta" name="body" id="inqBody" maxlength="1000" rows="5" placeholder="무엇이 궁금하신가요?"></textarea>
-    </label>
-    <p class="msg" id="inqMsg" role="status"></p>
-    <button class="btn btn--block" type="submit" id="inqBtn">문의 보내기</button>
-  </form>
-  <h3 class="inq__h">내가 보낸 문의</h3>
-  <ul class="inq" id="inqMine"></ul>
+  <div id="inqUser">
+    <p class="sec__lead">궁금한 것, 불편한 점, 바라는 점을 편하게 남겨 주세요. 운영자가 확인하고 답변해요.</p>
+    <form class="form" id="inqForm" novalidate>
+      <label class="field">문의 내용 <small id="inqCnt">0 / 1000</small>
+        <textarea class="ta" name="body" id="inqBody" maxlength="1000" rows="5" placeholder="무엇이 궁금하신가요?"></textarea>
+      </label>
+      <p class="msg" id="inqMsg" role="status"></p>
+      <button class="btn btn--block" type="submit" id="inqBtn">문의 보내기</button>
+    </form>
+    <h3 class="inq__h">내가 보낸 문의</h3>
+    <ul class="inq" id="inqMine"></ul>
+  </div>
   <div id="inqAdmin" hidden>
-    <button class="more" type="button" id="inqAllBtn" aria-expanded="false" aria-controls="inqAll">받은 문의 · 사람별 <span id="inqAllN"></span>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <div class="inq__all" id="inqAll" hidden></div>
+    <p class="sec__lead" id="inqAllN">받은 문의를 사람별로 모아 보여 드려요.</p>
+    <p class="msg" id="inqAMsg" role="status"></p>
+    <div class="inq__all" id="inqAll"></div>
   </div>
   </div>
 </div>
@@ -191,7 +192,7 @@
         tile("tInv", IC.mail, "초대장", "새 팀원 초대하기", 0) +
         tile("tProf", IC.edit, "정보 변경", "닉네임·한 줄 소개", 0) +
         (user.presenter ? tile("tMin", IC.mic, "회의록", a.minutes ? `새 회의록 ${a.minutes}개` : "회의 요약·전사", a.minutes, "a", "/minutes", "tile--prem") : "") +
-        tile("tInq", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5A1.5 1.5 0 0 1 3.5 15.500V7A1.5 1.5 0 0 1 5 5.500zM9.500 10h5M9.500 13h3"/></svg>', "문의하기", user.admin ? "받은 문의 확인" : "궁금한 것 남기기", 0) +
+        tile("tInq", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5A1.5 1.5 0 0 1 3.5 15.500V7A1.5 1.5 0 0 1 5 5.500zM9.500 10h5M9.500 13h3"/></svg>', user.admin ? "받은 문의" : "문의하기", user.admin ? (inqN ? `답변 기다리는 문의 ${inqN}건` : "받은 문의 확인·답변") : "궁금한 것 남기기", user.admin ? inqN : 0) +
         tile("tOut", IC.out, "로그아웃", "이 기기에서 나가기", 0, "button", "", "tile--out");
     }
     // 창(정보 변경·알림·초대장): 누르면 아래에서 올라오고, 바깥·✕·Esc 로 닫는다
@@ -203,22 +204,41 @@
     const SHEET = { tPush: "sh-push", tInv: "sh-inv", tProf: "sh-prof", tInq: "sh-inq" };
     tilesEl.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (!t) return; if (t.id === "tOut") TT.askLogout(); else if (SHEET[t.id]) { shOpen(SHEET[t.id]); if (t.id === "tInq") loadInq(); } });
 
-    // 문의하기 — 보내면 목록에 «보내는 중»으로 먼저 보이고 뒤에서 저장한다. 운영자는 «받은 문의»를 사람별로(접어 둠) 본다.
-    const inqLi = (i, state) => `<li class="inq__i"><p>${TT.esc(i.body)}</p><time>${state || TT.when(i.createdAt)}</time></li>`;
+    // 문의하기 — 일반 팀원: 보내면 «보내는 중»으로 먼저 보이고 뒤에서 저장, 운영자의 답변이 문의 아래에 보인다.
+    //            운영자: 작성란 없이 «받은 문의»만 사람별로 보고 «답변하기»로 답한다(답이 없는 사람의 문의는 펼쳐 둔다).
+    const rep = (i) => (i.reply ? `<div class="inq__r"><b>운영자 답변</b><p>${TT.esc(i.reply)}</p>${i.repliedAt ? `<time>${TT.when(i.repliedAt)}</time>` : ""}</div>` : "");
+    const inqLi = (i, state) => `<li class="inq__i"><p>${TT.esc(i.body)}</p><time>${state || TT.when(i.createdAt)}${!i.reply && !state ? " · 답변 기다리는 중" : ""}</time>${rep(i)}</li>`;
+    const inqAdminLi = (i) => `<li class="inq__i" data-id="${i.id}"><p>${TT.esc(i.body)}</p><time>${TT.when(i.createdAt)}</time>${rep(i)}<button class="inq__go btn btn--sm${i.reply ? " btn--ghost" : ""}" type="button" data-reply>${i.reply ? "답변 고치기" : "답변하기"}</button>
+      <form class="inq__f" hidden><textarea class="ta" maxlength="1000" rows="3" placeholder="답변을 적어 주세요">${TT.esc(i.reply || "")}</textarea><div class="inq__fb"><button class="btn btn--ghost btn--sm" type="button" data-cancel>취소</button><button class="btn btn--sm" type="submit">답변 보내기</button></div></form></li>`;
+    let inqN = 0;   // 운영자: 아직 답하지 않은 문의 수(바로가기 카드 숫자)
+    async function loadInqAll() {
+      const a = await TT.call("/api/inquiries?all=1"), by = new Map();
+      a.items.forEach((i) => { if (!by.has(i.user.id)) by.set(i.user.id, { u: i.user, list: [] }); by.get(i.user.id).list.push(i); });
+      inqN = a.items.filter((i) => !i.reply).length; drawTiles();
+      $("#inqAllN").textContent = a.items.length ? `${by.size}명이 ${a.items.length}건을 보냈어요${inqN ? ` · 답변 기다리는 문의 ${inqN}건` : " · 모두 답변했어요"}. 답변하면 문의한 사람에게 알림이 가요.` : "받은 문의를 사람별로 모아 보여 드려요.";
+      $("#inqAll").innerHTML = a.items.length ? [...by.values()].map((g) => `<details class="inq__p"${g.list.some((i) => !i.reply) ? " open" : ""}><summary>${TT.chip(g.u)}<span>${g.list.length}건 · ${TT.when(g.list[0].createdAt)}</span></summary><ul class="inq">${g.list.map(inqAdminLi).join("")}</ul></details>`).join("") : `<p class="inq__none">아직 받은 문의가 없어요.</p>`;
+    }
     async function loadInq() {
       try {
+        if (user.admin) { $("#inqUser").hidden = true; $("#inqAdmin").hidden = false; await loadInqAll(); return; }
         const r = await TT.call("/api/inquiries");
         $("#inqMine").innerHTML = r.items.length ? r.items.map((i) => inqLi(i)).join("") : `<li class="inq__none">아직 보낸 문의가 없어요.</li>`;
-        if (!user.admin) return;
-        $("#inqAdmin").hidden = false;
-        const a = await TT.call("/api/inquiries?all=1"), by = new Map();
-        a.items.forEach((i) => { if (!by.has(i.user.id)) by.set(i.user.id, { u: i.user, list: [] }); by.get(i.user.id).list.push(i); });
-        $("#inqAllN").textContent = a.items.length ? `${by.size}명 · ${a.items.length}건` : "";
-        $("#inqAll").innerHTML = a.items.length ? [...by.values()].map((g) => `<details class="inq__p"><summary>${TT.chip(g.u)}<span>${g.list.length}건 · ${TT.when(g.list[0].createdAt)}</span></summary><ul class="inq">${g.list.map((i) => inqLi(i)).join("")}</ul></details>`).join("") : `<p class="inq__none">아직 받은 문의가 없어요.</p>`;
-      } catch (x) { $("#inqMsg").className = "msg msg--err"; $("#inqMsg").textContent = x.message; }
+      } catch (x) { const m = $(user.admin ? "#inqAMsg" : "#inqMsg"); m.className = "msg msg--err"; m.textContent = x.message; }
     }
+    if (user.admin) { $("#sh-inq-t").textContent = "받은 문의"; loadInqAll().catch(() => {}); }
+    $("#inqAll").addEventListener("click", (e) => {
+      const li = e.target.closest(".inq__i"); if (!li) return;
+      if (e.target.closest("[data-reply]")) { li.querySelector(".inq__f").hidden = false; e.target.closest("[data-reply]").hidden = true; li.querySelector("textarea").focus(); }
+      else if (e.target.closest("[data-cancel]")) { li.querySelector(".inq__f").hidden = true; li.querySelector("[data-reply]").hidden = false; }
+    });
+    $("#inqAll").addEventListener("submit", async (e) => {
+      e.preventDefault(); const li = e.target.closest(".inq__i"), btn = e.target.querySelector("[type=submit]"), m = $("#inqAMsg"), reply = li.querySelector("textarea").value.trim();
+      m.className = "msg"; m.textContent = ""; if (!reply) { m.className = "msg msg--err"; m.textContent = "답변을 적어 주세요."; return; }
+      busy(btn, true, "답변 보내기");
+      try { await TT.call("/api/inquiries", "PATCH", { id: Number(li.dataset.id), reply }); await loadInqAll(); m.className = "msg msg--ok"; m.textContent = "답변을 보냈어요. 문의한 사람에게 알림이 가요."; }
+      catch (x) { m.className = "msg msg--err"; m.textContent = x.message; busy(btn, false, "답변 보내기"); }
+    });
     $("#inqBody").addEventListener("input", (e) => { $("#inqCnt").textContent = `${e.target.value.length} / 1000`; });
-    $("#inqAllBtn").addEventListener("click", () => { const el = $("#inqAll"); el.hidden = !el.hidden; $("#inqAllBtn").setAttribute("aria-expanded", String(!el.hidden)); });
     $("#inqForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const ta = $("#inqBody"), msg = $("#inqMsg"), body = ta.value.trim(); msg.className = "msg"; msg.textContent = "";
@@ -226,7 +246,7 @@
       const none = $("#inqMine .inq__none"); if (none) none.remove();
       $("#inqMine").insertAdjacentHTML("afterbegin", inqLi({ body }, "보내는 중…")); const row = $("#inqMine").firstElementChild;
       ta.value = ""; $("#inqCnt").textContent = "0 / 1000";
-      try { await TT.call("/api/inquiries", "POST", { body }); row.querySelector("time").textContent = "방금"; msg.className = "msg msg--ok"; msg.textContent = "보냈어요. 운영자가 확인해요."; if (user.admin) loadInq(); }
+      try { await TT.call("/api/inquiries", "POST", { body }); row.querySelector("time").textContent = "방금 · 답변 기다리는 중"; msg.className = "msg msg--ok"; msg.textContent = "보냈어요. 운영자가 확인하고 답변해요."; }
       catch (x) { row.remove(); ta.value = body; $("#inqCnt").textContent = `${body.length} / 1000`; msg.className = "msg msg--err"; msg.textContent = x.message; }
     });
     // 발표 카드의 «새 소식»은 눌러서 열어 보지 않아도, 카드가 화면에 2.5초쯤 보였으면 본 것으로 친다(예전엔 발표를 열어야만 사라져서 계속 남아 있었다).

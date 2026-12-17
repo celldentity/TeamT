@@ -292,6 +292,8 @@ ALTER = [
     "ALTER TABLE posts ADD COLUMN client_id VARCHAR(24) NULL",
     "ALTER TABLE posts ADD COLUMN remind_n TINYINT NOT NULL DEFAULT 0",   # daily: 지목된 사람에게 «아직 답이 없어요» 알림을 보낸 횟수(일곱 번까지, api/_remind.js)
     "ALTER TABLE posts ADD COLUMN remind_at TIMESTAMP NULL",              # daily: 마지막으로 알린 시각
+    "ALTER TABLE inquiries ADD COLUMN reply VARCHAR(1000) NULL",         # 문의하기: 운영자의 답변(없으면 NULL)
+    "ALTER TABLE inquiries ADD COLUMN replied_at TIMESTAMP NULL",
     "ALTER TABLE posts ADD UNIQUE KEY uq_posts_client (author_id, client_id)",
     "ALTER TABLE comments ADD COLUMN client_id VARCHAR(24) NULL",
     "ALTER TABLE comments ADD UNIQUE KEY uq_comments_client (author_id, client_id)",               # NULL = T조 AI 가 단 댓글

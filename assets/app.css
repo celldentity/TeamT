@@ -996,3 +996,10 @@ button.gal__it--v { cursor: zoom-in; }
 /* 아티클·피드 전환의 «피드» 새 글 숫자 */
 .seg button { position: relative; }
 .seg__n { position: absolute; top: 4px; right: 12%; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--pink-ink); color: #fff; font: 800 .75rem/1 "Noto Sans KR", var(--font); font-style: normal; box-shadow: 0 0 0 2px var(--lavender-tint); }
+.inq__r { display: grid; gap: 3px; margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--pink); }
+.inq__r b { font-size: .75rem; color: var(--pink-ink); }
+.inq__r p { margin: 0; font-size: .9375rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.inq__r time { font-size: .75rem; color: var(--ink-soft); }
+.inq__go { justify-self: start; margin-top: 4px; }
+.inq__f { display: grid; gap: 8px; margin-top: 6px; }
+.inq__fb { display: flex; justify-content: flex-end; gap: 8px; }

@@ -1,6 +1,6 @@
 // 어느 날의 «오늘의 질문»을 미리 정해 둔다(그날 한국 시각 09:00 크론이 이대로 올리고 지목된 사람에게 푸시한다).
 // 실행: node scripts/plan_daily.js 2026-11-19 [--user 닉네임] [--cat 커리어] --q "질문" [--body "배경 설명"]
-//   --user 를 빼면 «최근 5일 안에 안 걸린 사람 중 무작위»를 자동으로 뽑는다(api/_routine.js pickMember).
+//   --user 를 빼면 «알림을 켠 사람 중 최근 5일 안에 안 걸린 사람 무작위»를 자동으로 뽑는다(api/_routine.js pickMember).
 //   이미 그날 질문 글이 올라갔다면 바꿀 수 없다. 예약만 지우려면 --clear.
 const fs = require("fs"), path = require("path");
 const root = path.resolve(__dirname, "..");

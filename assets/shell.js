@@ -162,7 +162,9 @@
   const STAMP = '<span class="stamp" role="img" aria-label="답변 완료"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>답변 완료</span>';
   const SPECIAL = { daily: "오늘의 질문", weekly: "이번 주 토론", digest: "인살롱 후보", feed: "피드" };
   const specialChip = (p) => (p.special ? `<span class="chip chip--${p.special}">${SPECIAL[p.special]}</span>` : "");
-  const specialLine = (p) => p.special === "daily" && p.target
+  const specialLine = (p) => p.special === "daily" && p.open
+      ? `<p class="sp sp--daily">${p.open.first >= p.open.slots ? `먼저 답한 ${p.open.slots}명 +${p.open.pts}점 마감 · 이어서 이야기해 보세요` : `먼저 답하면 +${p.open.pts}점 · ${p.open.first}/${p.open.slots}명`}</p>`
+    : p.special === "daily" && p.target
       ? `<p class="sp sp--daily">지목 ${chip(p.target)}${p.answered ? STAMP : ` · ${p.forMe ? "나에게 온 질문 · 답변 기다리는 중" : "답변 기다리는 중"}`}</p>`
     : p.special === "weekly" && p.progress
       ? `<div class="sp sp--weekly"><span class="sp__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress.pct}"><i style="width:${p.progress.pct}%"></i></span><span class="sp__t">${p.progress.stage === "report" ? "리포트 완성" : p.progress.stage === "ready" ? "리포트 준비 중" : p.progress.stage === "done" ? "정리 완료" : `의논 진행도 ${Math.min(p.progress.done, p.progress.goal)}/${p.progress.goal}명 · ${p.progress.pct}%`}</span></div>`

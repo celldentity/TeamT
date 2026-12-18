@@ -1,4 +1,4 @@
-// 매일·매주 루틴: 오늘의 질문(한 사람 지목) · 이번 주 토론 · 토론이 100% 가 되면 Claude 가 정리. 파일명이 _ 로 시작해 라우트로 노출되지 않는다.
+// 매일·매주 루틴: 오늘의 질문(누구나 답하고 먼저 답한 5명이 점수) · 이번 주 토론 · 토론이 100% 가 되면 Claude 가 정리. 파일명이 _ 로 시작해 라우트로 노출되지 않는다.
 // 호출은 api/cron.js 가 한다(Vercel 크론). 모든 단계는 «같은 날·같은 상태에서 두 번 돌려도 한 번만 일하게» 만들어 뒀다.
 const L = require("./_lib");
 const AI = require("./_ai");
@@ -12,8 +12,19 @@ const GOAL = P.WEEKLY_GOAL;      // 주간 토론: 서로 다른 팀원이 이�
 const RETRY_MIN = 10;           // AI 호출이 실패해도 같은 글은 이 시간(분) 안에는 다시 부르지 않는다(5분 크론이 그 뒤에 다시 시도)
 const MORE_COMMENTS = 3;         // AI 가 반문한 뒤 이만큼 댓글이 더 달리면 다음 단계로
 const MAX_ROUNDS = 3;            // AI 가 반문하는 최대 차례(마지막 차례에는 어떻게든 글로 정리한다)
-// 요일마다 질문 종류가 돌아간다(공휴일로 그날이 쉬면 그 종류는 그냥 건너뛴다): 월 커리어 · 화 HR · 수 상식 · 목 HR · 금 일상(가벼운 질문)
-const TYPE_BY_DOW = { 1: "커리어", 2: "HR", 3: "상식", 4: "HR", 5: "일상" };
+// 오늘의 질문 종류 비율(2026-12-18): HR 80% · 일상 10% · 커리어 5% · 상식 5%. 요일에 묶지 않고 날짜마다 정해서(날짜 해시 → 같은 날은 항상 같은 종류)
+// 한 사람이 매번 같은 요일에 걸려 «가벼운 질문만» 받는 일이 없게 한다. 공휴일로 그날이 쉬면 그 종류는 그냥 건너뛴다.
+const TYPE_MIX = [["HR", 0.8], ["일상", 0.1], ["커리어", 0.05], ["상식", 0.05]];
+const rawType = (date) => {
+  let r = parseInt(require("crypto").createHash("md5").update("dq:" + date).digest("hex").slice(0, 8), 16) / 2 ** 32;
+  for (const [t, w] of TYPE_MIX) { if (r < w) return t; r -= w; }
+  return "HR";
+};
+// 가벼운 질문(HR 아님)이 이틀 연달아 나오지는 않게 한다(어제 달력 날짜가 가벼웠으면 오늘은 HR)
+function typeFor(date) {
+  const t = rawType(date);
+  return t !== "HR" && rawType(ymd(new Date(new Date(date + "T00:00:00Z").getTime() - 864e5))) !== "HR" ? "HR" : t;
+}
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // 한국 시각 기준 날짜(YYYY-MM-DD)와 그 주 월요일, 요일(0=일)
@@ -21,29 +32,11 @@ const kstNow = (now = new Date()) => new Date(now.getTime() + 9 * 36e5);
 const ymd = (d) => d.toISOString().slice(0, 10);
 const mondayOf = (k) => ymd(new Date(k.getTime() - ((k.getUTCDay() + 6) % 7) * 864e5));
 
-// ── 오늘의 질문: 폰 알림을 하나라도 켠 사람 중, 최근 AVOID_DAYS 일(달력 기준) 안에 지목되지 않은 사람을 무작위로 ──
-// 알림을 안 켠 사람은 지목 푸시·독촉을 받을 수 없어 후보에서 뺀다(2026-12-18). 켠 사람이 아무도 없으면 전원이 후보.
-// 후보가 모두 최근에 걸렸으면 후보 중 가장 오래전에 걸린 사람들 중 무작위.
-const AVOID_DAYS = 5;
-async function pickMember(db, date) {
-  let [users] = await db.query("SELECT u.id, u.nickname FROM users u WHERE EXISTS (SELECT 1 FROM push_subs s WHERE s.user_id = u.id) ORDER BY u.id");
-  if (!users.length) [users] = await db.query("SELECT id, nickname FROM users ORDER BY id");
-  if (!users.length) return null;
-  const from = ymd(new Date(new Date(date + "T00:00:00Z").getTime() - AVOID_DAYS * 864e5));
-  const [rows] = await db.query("SELECT target_id, MAX(qdate) AS last FROM posts WHERE kind = 'daily' AND target_id IS NOT NULL AND qdate < ? GROUP BY target_id", [date]);
-  const last = new Map(rows.map((r) => [r.target_id, r.last ? ymd(new Date(r.last)) : ""]));
-  const lastOf = (u) => last.get(u.id) || "";                          // "" = 한 번도 안 걸림
-  const pool = users.filter((u) => lastOf(u) < from);                  // 최근 AVOID_DAYS 일 안에 걸린 사람은 뺀다
-  if (pool.length) return pick(pool);
-  const oldest = users.reduce((m, u) => (lastOf(u) < m ? lastOf(u) : m), "9999");
-  return pick(users.filter((u) => lastOf(u) === oldest));
-}
-
 async function newQuestion(db, kind, date) {
   // 예전에 올라간 모든 제목(마지막으로 쓴 글 번호와 함께) — 은행이 바닥나기 전에는 한 번 쓴 질문을 다시 쓰지 않는다
   const [past] = await db.query("SELECT title, MAX(id) AS last FROM posts WHERE kind = ? GROUP BY title", [kind]);
   const lastOf = new Map(past.map((r) => [r.title, Number(r.last)]));
-  const type = kind === "daily" ? TYPE_BY_DOW[H.dow(date)] || pick(["HR", "커리어", "상식", "일상"]) : "토론";
+  const type = kind === "daily" ? typeFor(date) : "토론";
   // 2026-11-26: 은행 질문(사람이 시니어 눈높이로 다듬고 일러스트를 붙여 둔 것)을 먼저 쓴다. 이번 종류에서 안 쓴 질문이 남아 있으면 그중 하나, 바닥났을 때만 Claude 가 새로 만든다.
   const bank = kind === "daily" ? Q.DAILY : Q.WEEKLY, bankPool = (kind === "daily" ? bank.filter((q) => q.type === type) : bank), bankFresh = (bankPool.length ? bankPool : bank).filter((q) => !lastOf.has(q.title));
   if (!bankFresh.length && AI.enabled()) {
@@ -72,19 +65,17 @@ async function makeDaily(db, now = new Date()) {
   if (!H.isBusinessDay(date)) return { skipped: dow === 0 || dow === 6 ? "주말" : "공휴일" };
   const [ex] = await db.query("SELECT id FROM posts WHERE kind = 'daily' AND qdate = ?", [date]);
   if (ex[0]) return { skipped: "이미 있음", id: ex[0].id };
-  // 미리 예약된 질문(daily_plan)이 있으면 그 사람·그 질문으로, 없으면 자동으로 뽑는다
-  const [[plan]] = await db.query("SELECT p.target_id, p.category, p.title, p.body, u.nickname FROM daily_plan p JOIN users u ON u.id = p.target_id WHERE p.qdate = ?", [date]);
-  const who = plan ? { id: plan.target_id, nickname: plan.nickname } : await pickMember(db, date);
-  if (!who) return { skipped: "가입자 없음" };
+  // 2026-12-21부터 지목하지 않는다 — 누구나 답하고, 제대로 답한 앞의 5명이 점수를 받는다(api/_points.js syncOpen). 미리 예약된 질문(daily_plan)이 있으면 그 질문만 쓴다.
+  const [[plan]] = await db.query("SELECT category, title, body FROM daily_plan WHERE qdate = ?", [date]);
   const q = plan ? { category: plan.category, title: plan.title, body: plan.body, from: "plan" } : await newQuestion(db, "daily", date);
   let id;
   try {
-    const [r] = await db.query("INSERT INTO posts (author_id, ai, category, title, body, kind, target_id, qdate) VALUES (NULL, 1, ?, ?, ?, 'daily', ?, ?)", [q.category, q.title, q.body, who.id, date]);
+    const [r] = await db.query("INSERT INTO posts (author_id, ai, category, title, body, kind, target_id, qdate) VALUES (NULL, 1, ?, ?, ?, 'daily', NULL, ?)", [q.category, q.title, q.body, date]);
     id = r.insertId;
   } catch (e) { if (e.code === "ER_DUP_ENTRY") return { skipped: "이미 있음" }; throw e; }   // 동시에 두 번 불려도 한 번만
   const img = await Img.attachFor(db, id, q, "daily");   // 질문에 맞는 일러스트(없으면 같은 분류의 다른 그림, 그래도 없으면 그림 없이)
-  const push = await Push.notify([who.id], () => ({ title: "미드핑이 오늘의 질문을 보냈어요", icon: "/assets/miding.jpg", body: q.title, url: `/article?id=${id}`, tag: `daily-${date}`, badge: "auto" })).catch((e) => ({ error: e.message }));
-  return { id, date, target: who.nickname, from: q.from, type: q.type, title: q.title, img, push, ...(H.covered(date) ? {} : { note: "공휴일 정보 없음(주말만 쉼)" }) };
+  const push = await Push.notify(null, () => ({ title: "미드핑이 오늘의 질문을 보냈어요", icon: "/assets/miding.jpg", body: q.title, url: `/article?id=${id}`, tag: `daily-${date}`, badge: "auto" })).catch((e) => ({ error: e.message }));
+  return { id, date, from: q.from, type: q.type, title: q.title, img, push, ...(H.covered(date) ? {} : { note: "공휴일 정보 없음(주말만 쉼)" }) };
 }
 
 async function makeWeekly(db, now = new Date()) {
@@ -195,4 +186,4 @@ async function wrap(db) {
   return { results: out };
 }
 
-module.exports = { wrapPost, wrapOne, GOAL, TYPE_BY_DOW, newQuestion, kstNow, ymd, mondayOf, pickMember, makeDaily, makeWeekly, wrap };
+module.exports = { wrapPost, wrapOne, GOAL, TYPE_MIX, typeFor, newQuestion, kstNow, ymd, mondayOf, makeDaily, makeWeekly, wrap };

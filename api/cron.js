@@ -1,5 +1,5 @@
 // 크론 문 — Vercel 크론이 부른다(vercel.json 의 crons). 사람이 직접 부르는 주소가 아니다.
-//   GET /api/cron?job=daily  → 평일 09:30(KST): 이번 주 토론(그 주의 첫 영업일) + 오늘의 질문(지목) 만들기. 주말·공휴일은 건너뜀(api/_holidays.js)
+//   GET /api/cron?job=daily  → 평일 09:30(KST): 이번 주 토론(그 주의 첫 영업일) + 오늘의 질문(지목 없음) 만들기. 주말·공휴일은 건너뜀(api/_holidays.js)
 //   GET /api/cron?job=domain → 매일 09:00(KST): 도메인 만료 30일 전부터 운영자 한 사람에게 하루 한 번 알림(api/_notice.js)
 //   GET /api/cron?job=ilryeok → 매시: HR 일력 구글 시트에서 «확정» 된 카드를 읽어 날짜별로 TiDB 에 반영(api/_ilrsheet.js)
 //   GET /api/cron?job=wrap   → 주간 토론이 100% 면 Claude 가 요약·반문·아티클 정리 (+ 9시 30분 이후 오늘 질문이 없으면 만들기)
@@ -35,9 +35,11 @@ module.exports = async (req, res) => {
       // 미드핑의 «반응·후기 탐색»(사람이 올린 글에 가끔 댓글): 정리에 시간을 많이 썼으면(50초 넘게) 이번 차례는 건너뛴다
       // 오늘의 질문에 지목됐는데 하루가 지나도 답하지 않은 사람(알림을 켠 사람)에게 하루 한 번·일주일 알림, 다 끝나도 안 답하면 그 글 삭제(api/_remind.js)
       try { out.remind = await require("./_remind").tick(db); } catch (e) { out.remind = { error: e.message }; console.error("remind", e); }
+      // 지목 없는 오늘의 질문: 올라온 지 하루가 지난 글에서 «가장 의미 있는 답» 한 명에게 +2점(api/_dbest.js)
+      try { out.dbest = await require("./_dbest").tick(db); } catch (e) { out.dbest = { error: e.message }; console.error("dbest", e); }
       if (Date.now() - t0 < 50000) { try { out.react = await require("./_reactor").tick(db); } catch (e) { out.react = { error: e.message }; console.error("react", e); } }
       // 일부 작업이 실패해도 크론 자체는 200 이라 눈에 안 띈다 — 운영자에게 하루 한 번 알린다
-      const bad = [out.card === "실패" && "일력 카드", out.remind && out.remind.error && "독촉 알림: " + out.remind.error, out.react && out.react.error && "미드핑 반응: " + out.react.error].filter(Boolean);
+      const bad = [out.card === "실패" && "일력 카드", out.remind && out.remind.error && "독촉 알림: " + out.remind.error, out.react && out.react.error && "미드핑 반응: " + out.react.error, out.dbest && out.dbest.error && "오늘의 답변 선정: " + out.dbest.error].filter(Boolean);
       if (bad.length) await require("./_notice").alertOperator("err:cron-wrap", "정기 작업이 실패했어요", bad.join(" / ").slice(0, 280));
       await log(out);
       return L.json(res, 200, out);

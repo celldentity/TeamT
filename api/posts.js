@@ -8,7 +8,7 @@
 //   DELETE /api/posts?id=N                           → 글 삭제(쓴 사람만, 댓글·좋아요도 함께)
 const L = require("./_lib");
 const M = require("./_media");
-const { WEEKLY_GOAL } = require("./_points");
+const { WEEKLY_GOAL, RULES } = require("./_points");
 
 // 피드 글: 제목·분류는 화면에 안 나온다. 알림·AI 도우미가 쓰는 title 칸에는 본문 첫 줄을 넣어 둔다(본문이 없으면 «사진»).
 const FEED = "피드", FEED_BODY_MAX = 2000;
@@ -52,6 +52,7 @@ const SELECT = `SELECT p.id, p.author_id, p.ai, p.category, p.title, p.created_a
   p.kind, p.target_id, p.qdate, p.goal, p.stage, p.ref_post_id, t.nickname AS t_nick, t.photo_v AS t_pv,
   (SELECT COUNT(DISTINCT c.author_id) FROM comments c WHERE c.post_id = p.id AND c.deleted = 0 AND c.author_id IS NOT NULL) AS human_comments,
   (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted = 0 AND p.target_id IS NOT NULL AND c.author_id = p.target_id) AS target_comments,
+  (SELECT COUNT(*) FROM points t WHERE t.kind = 'd_first' AND t.post_id = p.id) AS d_first,
   (SELECT COUNT(*) FROM likes l WHERE l.target_type = 'p' AND l.target_id = p.id) AS likes,
   (SELECT COUNT(*) FROM likes l WHERE l.target_type = 'p' AND l.target_id = p.id AND l.user_id = ?) AS liked,
   (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted = 0) AS comments,
@@ -67,6 +68,7 @@ const shape = (r, me) => ({
   target: r.target_id ? who(r.target_id, r.t_nick, r.t_pv) : null,                                                // 오늘 지목된 사람
   answered: r.kind === "daily" ? Number(r.target_comments) > 0 : undefined,                                       // 지목된 사람이 답했는지
   forMe: !!r.target_id && r.target_id === me.id,
+  open: r.kind === "daily" && !r.target_id ? { first: Number(r.d_first), slots: RULES.D_FIRST_N, pts: RULES.D_FIRST, best: RULES.D_BEST } : undefined,   // 지목 없는 오늘의 질문: 먼저 답한 사람 수·규칙
   qdate: r.qdate ? new Date(r.qdate).toISOString().slice(0, 10) : null,
   progress: r.kind === "weekly" ? { done: Number(r.human_comments), goal: WEEKLY_GOAL, pct: Math.min(100, Math.round((Number(r.human_comments) / WEEKLY_GOAL) * 100)), stage: r.stage } : null,
   ref: r.ref_post_id || null,                                                                                     // weekly ↔ digest

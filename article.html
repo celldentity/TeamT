@@ -164,7 +164,10 @@
     function drawBanner() {
       const p = data.post, box = $("#spBanner"); if (!box) return;
       let h = "";
-      if (p.special === "daily" && p.target) {
+      if (p.special === "daily" && p.open) {
+        const o = p.open, full = o.first >= o.slots;
+        h = `<div class="sp-card sp-card--daily"><div class="sp-card__t"><b>${full ? `먼저 답한 ${o.slots}명이 정해졌어요` : `먼저 답하면 +${o.pts}점 · ${o.first}/${o.slots}명`}</b><p>${full ? "이어서 이야기를 나눠 주세요. " : "누구나 답할 수 있어요(공백 빼고 30자 이상). "}올라온 지 하루가 지나면 미드핑이 가장 의미 있는 답 한 분을 골라 +${o.best}점을 더 드려요.</p></div>${full ? TT.stamp : ""}</div>`;
+      } else if (p.special === "daily" && p.target) {
         const t = TT.who(p.target);
         h = `<div class="sp-card sp-card--daily"><span class="sp-card__av">${TT.avatar(t)}</span><div class="sp-card__t"><b>오늘 지목된 사람 · ${TT.esc(t.nickname)}</b><p>${p.answered ? "답변이 올라왔어요. 다른 분들도 이어서 이야기해 보세요." : p.forMe ? "오늘의 질문이 나에게 왔어요! 아래에 답변을 남겨 주세요." : "지목된 분의 답변을 기다리고 있어요."}</p></div>${p.answered ? TT.stamp : ""}${p.forMe && !p.answered ? '<button class="btn btn--sm" type="button" data-act="answer">답변하러 가기</button>' : ""}</div>`;
       } else if (p.special === "weekly" && p.progress) {
@@ -175,7 +178,7 @@
       }
       box.innerHTML = h;
       const ta = $("#cmForm textarea");
-      if (ta) ta.placeholder = p.special === "weekly" ? `의견을 남겨 주세요 (${p.progress ? p.progress.goal : 5}명이 남기면 미드핑이 정리해요)` : p.special === "daily" && p.forMe && !p.answered ? "지목받은 질문에 답해 보세요" : "댓글을 남겨 보세요 (1000자까지)";
+      if (ta) ta.placeholder = p.special === "weekly" ? `의견을 남겨 주세요 (${p.progress ? p.progress.goal : 5}명이 남기면 미드핑이 정리해요)` : p.special === "daily" && p.open ? "먼저 답하면 점수! 내 경험과 판단을 적어 주세요" : p.special === "daily" && p.forMe && !p.answered ? "지목받은 질문에 답해 보세요" : "댓글을 남겨 보세요 (1000자까지)";
     }
 
     // ── 댓글 사진·동영상 첨부: 사진 4개까지·동영상 1개(100MB 이하). 파일은 서버를 거치지 않고 R2 로 바로 올라간다(assets/media.js).

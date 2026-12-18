@@ -32,6 +32,14 @@ const kstNow = (now = new Date()) => new Date(now.getTime() + 9 * 36e5);
 const ymd = (d) => d.toISOString().slice(0, 10);
 const mondayOf = (k) => ymd(new Date(k.getTime() - ((k.getUTCDay() + 6) % 7) * 864e5));
 
+// «딥 HR» 질문의 소재: 인살롱 글을 정리한 사례 카드(hr_cases)에서 무작위 3개의 상황·딜레마(표가 없거나 비어 있으면 빈 문자열). 그대로 쓰지 말고 새 장면으로 만들라고 프롬프트에 적는다.
+async function hrSeeds(db) {
+  try {
+    const [rows] = await db.query("SELECT situation, dilemma FROM hr_cases ORDER BY RAND() LIMIT 3");
+    return rows.length ? "\n\n참고 소재(실무 커뮤니티에서 반복되는 고민 — 그대로 쓰지 말고 새로운 가상 장면으로):\n" + rows.map((r) => `- ${r.situation} / 쟁점: ${r.dilemma}`).join("\n") : "";
+  } catch (e) { return ""; }
+}
+
 async function newQuestion(db, kind, date) {
   // 예전에 올라간 모든 제목(마지막으로 쓴 글 번호와 함께) — 은행이 바닥나기 전에는 한 번 쓴 질문을 다시 쓰지 않는다
   const [past] = await db.query("SELECT title, MAX(id) AS last FROM posts WHERE kind = ? GROUP BY title", [kind]);
@@ -44,9 +52,9 @@ async function newQuestion(db, kind, date) {
       const recent = [...lastOf].sort((x, y) => y[1] - x[1]).slice(0, 40).map((x) => x[0]);
       const cats = L.CATS.join("|");
       const sys = kind === "daily"
-        ? "당신은 HR 스터디 모임 «T조»의 질문 큐레이터입니다. 모임 구성원 한 명을 지목해 아침에 건넬 질문을 한국어로 하나 만드세요. 독자는 HR·사무직 경력 7~8년차 현업입니다 — 입사 첫날·멘토·점심 취향 같은 초보자 눈높이, 정의 퀴즈, 취향 투표, 놀이형 질문은 만들지 말고, 구체적인 상황·선택·판단 근거를 묻는 질문(예: «평가 보정 회의에서 의견이 갈렸을 때 결론을 내는 기준은 무엇이었나요?»)을 만드세요. 종류는 지시된 것을 따릅니다(HR: 채용·온보딩·조직문화·평가·교육 경험, 커리어: 일하는 방식·성장·선택, 상식: 근로·인사·직장 생활의 회색지대에서 판단이 갈리는 사례, 일상: 일과 삶의 경계·회복 루틴처럼 작은 경험에서 생각이 나오는 이야기). 질문은 한 문장(80자 이내)이고 3~5문장 안에 답할 수 있어야 하며, 정답을 맞히는 퀴즈가 아니라 경험과 판단을 묻습니다. 급여 액수, 나이, 결혼·가족, 종교, 정치, 건강처럼 답하기 불편한 소재는 쓰지 않습니다. 최근 질문과 겹치면 안 됩니다. 마크다운 기호를 쓰지 말고 JSON 한 개만 출력하세요: {\"category\":\"" + cats + " 중 하나\",\"title\":\"질문\",\"body\":\"질문의 배경이나 답하는 힌트 1~2문장\"}"
+        ? "당신은 HR 스터디 모임 «T조»의 질문 큐레이터입니다. 모임 구성원 누구나 답할 수 있는, 아침에 건넬 질문을 한국어로 하나 만드세요. 독자는 HR·사무직 경력 7~8년차 현업입니다 — 입사 첫날·멘토·점심 취향 같은 초보자 눈높이, 정의 퀴즈, 취향 투표, 놀이형 질문은 만들지 말고, 구체적인 상황·선택·판단 근거를 묻는 질문(예: «평가 보정 회의에서 의견이 갈렸을 때 결론을 내는 기준은 무엇이었나요?»)을 만드세요. 종류는 지시된 것을 따릅니다(HR: 채용·온보딩·조직문화·평가·보상·교육·노무 제도 운영의 «딥 HR» — 인원·기간·예산·이해관계 충돌 같은 숫자와 제약이 있는 가상의 구체적 장면을 body 에 2~4문장(450자 이내)으로 주고, title 은 그 장면에서 판단과 경험을 묻는 한 문장으로 하며, 정답이 갈리는 딜레마여야 하고 마지막 문장은 «무엇을 기준으로 정하시겠어요?» 처럼 판단 근거를 답하게 합니다. 참고 소재가 주어지면 베끼지 말고 새로운 장면으로 만드세요, 커리어: 일하는 방식·성장·선택, 상식: 근로·인사·직장 생활의 회색지대에서 판단이 갈리는 사례, 일상: 일과 삶의 경계·회복 루틴처럼 작은 경험에서 생각이 나오는 이야기). 질문은 한 문장(80자 이내)이고 3~5문장 안에 답할 수 있어야 하며, 정답을 맞히는 퀴즈가 아니라 경험과 판단을 묻습니다. 급여 액수, 나이, 결혼·가족, 종교, 정치, 건강처럼 답하기 불편한 소재는 쓰지 않습니다. 최근 질문과 겹치면 안 됩니다. 마크다운 기호를 쓰지 말고 JSON 한 개만 출력하세요: {\"category\":\"" + cats + " 중 하나\",\"title\":\"질문\",\"body\":\"질문의 배경이나 답하는 힌트 1~2문장\"}"
         : "당신은 HR 스터디 모임 «T조»의 토론 진행자입니다. 팀원 5명이 일주일 동안 댓글로 의논할 «구체적인 상황» 하나를 한국어로 만드세요. 추상적인 주제(예: AI 시대의 HR)가 아니라, 가상의 회사·팀에서 벌어진 장면을 인원수·기한·이해관계 같은 숫자와 제약을 넣어 3~5문장으로 묘사하고, 사회생활·사무직·HR 현장에서 정말 겪는 딜레마(공정성과 성과, 규정과 사람, 상사와 나의 입장, 거절과 관계 등)가 걸려 있어야 합니다. 제목은 80자 이내의 질문 한 문장(예: «~라면 어떻게 하시겠어요?»), 본문 끝에 «이렇게 이야기해 보면 좋아요: 1) 내가 담당자라면 어떤 순서로 풀어 갈지 2) 비슷한 상황을 겪었거나 지켜봤다면 어떻게 지나왔는지 3) 이때 절대 하지 말아야 할 한 가지» 를 넣으세요. 실제 사람·회사 이름, 개인정보는 쓰지 않습니다. 최근 주제와 겹치면 안 됩니다. 마크다운 기호를 쓰지 말고 JSON 한 개만 출력하세요: {\"category\":\"" + cats + " 중 하나\",\"title\":\"주제\",\"body\":\"상황 묘사와 이야기 방법\"}";
-      const out = AI.json(await AI.ask({ system: sys, user: `종류: ${type}\n최근 ${kind === "daily" ? "질문" : "주제"}:\n${recent.slice(0, 25).map((t) => "- " + t).join("\n") || "(없음)"}`, max: 900 }));
+      const out = AI.json(await AI.ask({ system: sys, user: `종류: ${type}\n최근 ${kind === "daily" ? "질문" : "주제"}:\n${recent.slice(0, 25).map((t) => "- " + t).join("\n") || "(없음)"}${kind === "daily" && type === "HR" ? await hrSeeds(db) : ""}`, max: 900 }));
       const title = String(out.title || "").trim(), body = String(out.body || "").trim();
       if (L.len(title) >= 2 && L.len(title) <= 80 && L.CATS.includes(out.category) && !lastOf.has(title) && (kind === "daily" || L.len(body) >= 80)) return { category: out.category, title, body: kind === "daily" ? body + "\n\n편하게 3~5문장으로 답해 주세요. 정답은 없어요." : body, type, from: "claude" };
     } catch (e) { console.error("question ai", e.message); }
@@ -186,4 +194,4 @@ async function wrap(db) {
   return { results: out };
 }
 
-module.exports = { wrapPost, wrapOne, GOAL, TYPE_MIX, typeFor, newQuestion, kstNow, ymd, mondayOf, makeDaily, makeWeekly, wrap };
+module.exports = { wrapPost, wrapOne, GOAL, TYPE_MIX, typeFor, hrSeeds, newQuestion, kstNow, ymd, mondayOf, makeDaily, makeWeekly, wrap };

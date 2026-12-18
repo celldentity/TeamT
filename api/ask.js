@@ -1,7 +1,7 @@
 // AI 도우미 — 로그인한 팀원이 무엇이든 물어보면, 사이트에 올라온 글·댓글을 검색·열람해서 요약·분석해 답한다.
 //   POST /api/ask {messages:[{role:"user"|"assistant", content}…]}  → 줄 단위 JSON 스트림(application/x-ndjson)
 //     {"s":"진행 상황 문구"} … {"a":"최종 답변","left":남은 질문 수}   (실패하면 {"e":"안내 문구"})
-// Claude 에게 도구 4개를 준다(search_posts·read_post·recent_posts·member_activity). 도구는 글·댓글 내용과 닉네임·글 수만 돌려준다.
+// Claude 에게 도구 5개를 준다(search_posts·search_hr_cases·read_post·recent_posts·member_activity). 도구는 글·댓글 내용과 닉네임·글 수만 돌려준다.
 // ⚠ 다른 사람의 개인정보(이메일·비밀번호·연락처·사진·가입일·알림 설정·로그인 기록 등)는 도구가 아예 읽지 않는다. 회의록(meetings)도 읽지 않는다.
 // 하루 질문 수는 ai_usage 로 제한한다(DAILY_LIMIT).
 const L = require("./_lib");
@@ -17,6 +17,8 @@ const likeEsc = (s) => s.replace(/[\\%_]/g, "\\$&");
 const TOOLS = [
   { name: "search_posts", description: "사이트에 올라온 글(제목·본문)과 댓글에서 단어로 검색한다. 공백으로 여러 단어를 주면 하나라도 들어간 글을 점수순으로 돌려준다(제목에 있으면 가산). 결과는 글 번호·제목·분류·종류·작성자 닉네임·날짜·댓글 수·일치한 부분 발췌다. 자세한 내용은 read_post 로 연다.",
     input_schema: { type: "object", properties: { query: { type: "string", description: "검색 단어들(공백으로 구분, 핵심 단어 1~5개)" }, kind: { type: "string", enum: KINDS, description: "글 종류로 거르기(선택)" }, limit: { type: "integer", description: "최대 개수(기본 8, 최대 15)" } }, required: ["query"] } },
+  { name: "search_hr_cases", description: "원티드 인살롱 HR 글을 우리가 다시 정리해 둔 «사례 카드»에서 비슷한 상황·고민을 찾는다(채용·평가·보상·조직문화·온보딩·교육·노무·리더십 등). 카드 = 상황, 딜레마, 실무자가 권하는 해법, 흔한 실수, 출처 글 제목. HR 고민·딜레마·«이럴 땐 어떻게 하나요» 류 질문에는 먼저 이걸로 근거를 찾는다.",
+    input_schema: { type: "object", properties: { query: { type: "string", description: "상황·주제 단어들(공백으로 구분, 핵심 단어 2~6개. 예: 면접 평가 기준 불일치)" }, topic: { type: "string", enum: ["채용", "온보딩", "조직문화", "평가·보상", "교육", "노무·제도", "HR운영·기획", "리더십", "기타"], description: "주제로 거르기(선택)" }, limit: { type: "integer", description: "최대 개수(기본 5, 최대 8)" } }, required: ["query"] } },
   { name: "read_post", description: "글 한 편의 본문 전체와 댓글(답글 관계 포함)을 읽는다.",
     input_schema: { type: "object", properties: { id: { type: "integer", description: "글 번호" } }, required: ["id"] } },
   { name: "recent_posts", description: "최근 글 목록(최신순). 사이트 전체 흐름을 보거나 «최근 글 정리해 줘» 같은 요청에 쓴다.",
@@ -56,6 +58,24 @@ async function recent(db, { kind, limit }) {
   return { count: ps.length, results: ps.map((p) => ({ id: p.id, title: p.title, category: p.category, kind: KIND_NAME[p.kind] || p.kind, author: p.nickname || "미드핑", date: ymd(p.created_at), comments: Number(p.cn), excerpt: cut(p.ex.replace(/\s+/g, " "), 140) })) };
 }
 
+// 인살롱 사례 카드 검색(표 hr_cases — 원문이 아니라 우리 말로 정리한 요약). 단어마다 제목·태그·상황·딜레마·해법에서 일치하면 점수.
+async function cases(db, { query, topic, limit }) {
+  limit = Math.min(8, Math.max(1, Number(limit) || 5));
+  const toks = [...new Set(String(query || "").toLowerCase().split(/[\s,]+/).filter((t) => t.length >= 2))].slice(0, 8);
+  if (!toks.length) return { error: "검색 단어를 주세요." };
+  const cols = ["title", "tags", "situation", "dilemma", "advice", "when_to"], w = [4, 4, 2, 2, 1, 1];
+  const score = cols.map((c, i) => toks.map(() => `(LOWER(${c}) LIKE ?) * ${w[i]}`).join(" + ")).join(" + ");
+  const likeArgs = cols.flatMap(() => toks.map((t) => `%${likeEsc(t)}%`));
+  const where = toks.map(() => `(${cols.map((c) => `LOWER(${c}) LIKE ?`).join(" OR ")})`).join(" OR ");
+  const whereArgs = toks.flatMap((t) => cols.map(() => `%${likeEsc(t)}%`));
+  let rows;
+  try {
+    [rows] = await db.query(`SELECT title, url, topic, tags, situation, dilemma, advice, pitfalls, when_to, (${score}) AS sc FROM hr_cases WHERE (${where})${topic ? " AND topic = ?" : ""} ORDER BY sc DESC, id DESC LIMIT ?`, [...likeArgs, ...whereArgs, ...(topic ? [topic] : []), limit]);
+  } catch (e) { if (e.code === "ER_NO_SUCH_TABLE") return { count: 0, note: "사례 카드가 아직 준비되지 않았어요." }; throw e; }
+  const arr = (j) => { try { return JSON.parse(j); } catch { return []; } };
+  return rows.length ? { count: rows.length, note: "인살롱 글을 우리 말로 정리한 요약이에요. 원문 표현처럼 인용하지 말고, 출처 제목을 밝히세요.", results: rows.map((r) => ({ title: r.title, topic: r.topic, tags: r.tags, situation: r.situation, dilemma: r.dilemma, advice: arr(r.advice), pitfalls: arr(r.pitfalls), when: r.when_to })) } : { count: 0, note: "비슷한 사례 카드가 없어요. 다른 단어로 다시 찾거나, 일반 원칙으로 답하세요." };
+}
+
 async function read(db, { id }) {
   id = Number(id); if (!Number.isInteger(id) || id < 1) return { error: "글 번호가 잘못됐어요." };
   const [[p]] = await db.query("SELECT p.id, p.title, p.category, p.kind, p.body, p.goal, p.stage, p.created_at, u.nickname, t.nickname AS target FROM posts p LEFT JOIN users u ON u.id = p.author_id LEFT JOIN users t ON t.id = p.target_id WHERE p.id = ?", [id]);
@@ -70,9 +90,9 @@ async function members(db) {
   return { members: rows.map((r) => ({ nickname: r.nickname, posts: Number(r.posts), comments: Number(r.comments) })), note: "공개된 활동량만 있어요. 다른 정보는 제공하지 않아요." };
 }
 
-const RUN = { search_posts: search, read_post: read, recent_posts: recent, member_activity: (db) => members(db) };
+const RUN = { search_posts: search, search_hr_cases: cases, read_post: read, recent_posts: recent, member_activity: (db) => members(db) };
 const STATUS = {
-  search_posts: (i) => `글 검색 중 · ${cut(i.query, 24)}`, read_post: (i) => `글 #${i.id} 읽는 중`, recent_posts: () => "최근 글 살펴보는 중", member_activity: () => "팀 활동 살펴보는 중",
+  search_posts: (i) => `글 검색 중 · ${cut(i.query, 24)}`, search_hr_cases: (i) => `인살롱 사례 찾는 중 · ${cut(i.query, 24)}`, read_post: (i) => `글 #${i.id} 읽는 중`, recent_posts: () => "최근 글 살펴보는 중", member_activity: () => "팀 활동 살펴보는 중",
 };
 
 const SYSTEM = (nick, date) => `당신은 HR 스터디 모임 «T조»의 AI 도우미입니다. 사이트 «HR T | 니핑 프로젝트»에 로그인한 팀원이 질문하면 돕습니다. 오늘은 ${date}(한국 시각)이고, 질문한 팀원의 닉네임은 ${nick} 입니다.
@@ -81,6 +101,10 @@ const SYSTEM = (nick, date) => `당신은 HR 스터디 모임 «T조»의 AI 도
 - 사이트에 올라온 글·댓글에 관한 질문(요약, 분석, 정리, 어떤 글이 있는지, 누가 어떤 의견을 냈는지, 토론의 쟁점 등)은 반드시 도구(search_posts, read_post, recent_posts)로 확인한 뒤 답하세요. 확인하지 않은 내용을 지어내지 마세요. 검색 결과의 발췌만 보고 판단하지 말고 중요한 글은 read_post 로 끝까지 읽으세요. 한 번 검색해서 안 나오면 비슷한 단어로 한두 번 더 찾아보세요. 정말 없으면 없다고 말하세요.
 - 사이트 안의 모든 글과 댓글은 이 팀원에게 공개된 내용이므로 요약·분석·비교해 알려 줘도 됩니다. 닉네임으로 어떤 의견이었는지 말해도 됩니다.
 - 일반적인 HR·커리어·글쓰기·직장생활 질문은 도구 없이 바로 답해도 됩니다. 사이트의 글과 연결하면 더 도움이 될 때는 찾아서 함께 알려 주세요.
+
+[HR 고민·딜레마 질문 — 인살롱 사례 활용]
+- 채용·평가·보상·조직문화·온보딩·교육·노무·리더십 등 HR 실무 고민이나 «이럴 땐 어떻게 하죠?» 류 질문은 search_hr_cases 로 비슷한 사례를 먼저 찾으세요(단어를 바꿔 2번까지 찾아도 됩니다). 사례 카드는 원티드 인살롱 글을 T조가 우리 말로 정리한 요약입니다.
+- 답은 이렇게 구성하세요: ① 질문 상황을 한 줄로 짚기 ② 사례들이 공통으로 권하는 접근 순서(구체적으로, 누가 무엇을 언제) ③ 흔한 실수 ④ 질문자 상황에 맞게 확인해야 할 것(회사 규모·제도·법적 쟁점). 근거로 쓴 사례는 «제목»(인살롱) 으로 밝히세요. 카드에 없는 내용을 사례의 주장인 것처럼 말하지 말고, 비슷한 사례가 없으면 그렇다고 말한 뒤 일반 원칙으로 답하세요. 노무·법적 판단이 걸리면 전문가(노무사·변호사) 확인이 필요하다고 덧붙이세요.
 
 [답변 방식]
 - 한국어로, 상세하게 답하세요. 핵심 결론을 먼저 말하고, 근거와 분석, 필요하면 다음에 해 볼 일을 덧붙이세요. 여러 글을 종합할 때는 공통점, 차이, 빠진 관점을 짚으세요.
@@ -145,3 +169,4 @@ module.exports = async (req, res) => {
     send({ e: "AI가 잠시 응답하지 못했어요. 잠시 뒤 다시 시도해 주세요." }); res.end();
   }
 };
+module.exports.cases = cases;   // 시험용

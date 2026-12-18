@@ -205,6 +205,22 @@ CREATE = [
       KEY ix_points_year (yr, user_id),
       KEY ix_points_comment (comment_id)
     ) CHARACTER SET utf8mb4""",
+    # HR 사례 카드(2026-12-18): 원티드 인살롱 글을 우리 말로 다시 정리한 요약(원문 아님) — AI 도우미가 비슷한 고민에 근거를 대는 데 쓴다. scripts/load_cases.py 로 적재.
+    """CREATE TABLE IF NOT EXISTS hr_cases (
+      id         BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      src        BIGINT NOT NULL,                    -- 인살롱 글 번호
+      title      VARCHAR(200) NOT NULL,              -- 원글 제목(출처 표기용)
+      url        VARCHAR(200) NOT NULL DEFAULT '',   -- 원글 주소(출처 링크)
+      topic      VARCHAR(20)  NOT NULL DEFAULT '',
+      tags       VARCHAR(200) NOT NULL DEFAULT '',
+      situation  TEXT NOT NULL,
+      dilemma    VARCHAR(400) NOT NULL DEFAULT '',
+      advice     TEXT NOT NULL,                      -- JSON 배열
+      pitfalls   TEXT NOT NULL,                      -- JSON 배열
+      when_to    VARCHAR(300) NOT NULL DEFAULT '',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_hr_cases_src (src)
+    ) CHARACTER SET utf8mb4""",
     # HR 용어 사전(2026-11-19): 법령 확인을 통과한 용어(status VERIFIED)만 화면에 나간다. 내용은 scripts/load_glossary.js 가 terms.json 에서 넣는다(원문 아닌 우리 문장).
     # alias_norm = 검색용 정규화(api/_gl.js norm) — 전체에서 유일해야 한다(같은 별칭이 두 용어를 가리키면 적재가 멈춘다).
     """CREATE TABLE IF NOT EXISTS gl_term (

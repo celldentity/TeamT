@@ -1,5 +1,5 @@
 // 포인트 제도(2026-11-19 요청). 파일명이 _ 로 시작해 라우트로 노출되지 않는다.
-//  · 오늘의 질문(2026-12-21부터 지목 없음): 제대로 된 답(최상위 댓글, 공백 뺀 DAILY_MIN 자 이상)을 먼저 남긴 서로 다른 D_FIRST_N 명이 각각 +D_FIRST,
+//  · 오늘의 질문(2026-12-21부터 지목 없음): 답(최상위 댓글, 글자가 하나라도 있으면 됨 — D_FIRST_MIN)을 먼저 남긴 서로 다른 D_FIRST_N 명이 각각 +D_FIRST,
 //      올라온 지 하루 뒤 미드핑이 «가장 의미 있는 답» 한 명을 골라 +D_BEST(api/_dbest.js). 그 전에 지목돼 올라간 글은 옛 규칙: 지목된 사람이 «제대로 된 답»(공백 뺀 DAILY_MIN 자 이상)을 댓글로 남기면 +DAILY.
 //  · 이번 주 토론: Claude 가 아티클로 정리해 토론이 끝나는 순간 한 번 정산한다.
 //      댓글을 하나라도 남긴 사람 +JOIN / 의미 있는 댓글(공백 뺀 TOP_MIN 자 이상)을 가장 많이 남긴 사람(공동 포함, 2개 이상) +TOP /
@@ -8,7 +8,7 @@
 //  · 같은 일로 두 번 받지 않는다: UNIQUE(user_id, kind, post_id). 정산·적립은 몇 번 불러도 한 번만.
 const L = require("./_lib");
 
-const RULES = { DAILY: 10, D_FIRST: 5, D_FIRST_N: 5, D_BEST: 2, JOIN: 5, TOP: 5, KEY: 10, DAILY_MIN: 30, TOP_MIN: 10, KEY_MAX: 2 };
+const RULES = { DAILY: 10, D_FIRST: 5, D_FIRST_N: 5, D_BEST: 2, JOIN: 5, TOP: 5, KEY: 10, DAILY_MIN: 30, D_FIRST_MIN: 1, TOP_MIN: 10, KEY_MAX: 2 };
 const KIND = { daily: "오늘의 질문 답변", d_first: "오늘의 질문 먼저 답변", d_best: "오늘의 질문 최고의 답", w_join: "주간 토론 참여", w_top: "주간 토론 댓글 최다", w_key: "주간 토론 핵심 역할" };
 const year = () => new Date(Date.now() + 9 * 36e5).getUTCFullYear();
 const size = (s) => [...String(s || "").replace(/\s+/g, "")].length;   // 공백·줄바꿈을 뺀 글자 수
@@ -23,7 +23,7 @@ async function give(db, userId, kind, postId, commentId, pts, note) {
 async function syncOpen(db, postId, exceptId) {
   const [cs] = await db.query("SELECT id, author_id, body FROM comments WHERE post_id = ? AND parent_id IS NULL AND deleted = 0 AND author_id IS NOT NULL AND id <> ? ORDER BY id", [postId, exceptId || 0]);
   const win = new Map();
-  for (const c of cs) if (win.size < RULES.D_FIRST_N && !win.has(c.author_id) && size(c.body) >= RULES.DAILY_MIN) win.set(c.author_id, c.id);
+  for (const c of cs) if (win.size < RULES.D_FIRST_N && !win.has(c.author_id) && size(c.body) >= RULES.D_FIRST_MIN) win.set(c.author_id, c.id);
   const [have] = await db.query("SELECT user_id FROM points WHERE kind = 'd_first' AND post_id = ?", [postId]);
   for (const h of have) if (!win.has(h.user_id)) await db.query("DELETE FROM points WHERE kind = 'd_first' AND post_id = ? AND user_id = ?", [postId, h.user_id]);
   const fresh = new Set();

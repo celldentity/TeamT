@@ -1003,3 +1003,4 @@ button.gal__it--v { cursor: zoom-in; }
 .inq__go { justify-self: start; margin-top: 4px; }
 .inq__f { display: grid; gap: 8px; margin-top: 6px; }
 .inq__fb { display: flex; justify-content: flex-end; gap: 8px; }
+.ai-note { margin-left: 6px; font-size: .6875rem; font-weight: 400; color: var(--ph); }

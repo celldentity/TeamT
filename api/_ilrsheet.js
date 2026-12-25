@@ -53,10 +53,13 @@ function toCards(table) {
 
 async function fetchCsv(sheetId, gid) {
   const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=csv${gid ? "&gid=" + encodeURIComponent(gid) : ""}`;
-  const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20000) });
-  const type = r.headers.get("content-type") || "";
-  if (!r.ok || !/csv|text\/plain/i.test(type)) throw new Error(`시트를 읽지 못했어요(${r.status}). 공유 설정이 «링크가 있는 모든 사용자 — 뷰어» 인지 확인해 주세요.`);
-  return await r.text();
+  const once = async () => {
+    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20000) });
+    const type = r.headers.get("content-type") || "";
+    if (!r.ok || !/csv|text\/plain/i.test(type)) throw new Error(`시트를 읽지 못했어요(${r.status}). 공유 설정이 «링크가 있는 모든 사용자 — 뷰어» 인지 확인해 주세요.`);
+    return await r.text();
+  };
+  return once().catch(once);   // 구글이 가끔 제때 답하지 않는다 — 한 번만 더 시도하고, 그래도 안 되면 알림
 }
 
 const FIELDS = ["category", "quote", "note", "action", "deadline", "holiday", "memo"];
